@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=89">
-<link rel="icon" type="image/png" href="icon-192.png?v=89">
+<link rel="apple-touch-icon" href="icon-180.png?v=90">
+<link rel="icon" type="image/png" href="icon-192.png?v=90">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -118,8 +118,10 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
-/* iPad, app sur l'écran d'accueil avec barre d'état translucide : inset:0 s'arrête 20 px avant le bas de l'écran ; 100vh couvre tout l'écran */
-.view{position:fixed;inset:0;bottom:auto;height:100vh;padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-6));display:none}
+/* iPad, app sur l'écran d'accueil avec barre d'état translucide : l'écran est décalé de la hauteur de la barre d'état (--sat)
+   sans être agrandi d'autant ; on prolonge donc chaque écran de --sat vers le bas (sans effet ailleurs, où --sat vaut 0) */
+:root{--bas:calc(-1 * var(--sat))}
+.view{position:fixed;inset:0;bottom:var(--bas);padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-6));display:none}
 .view.on{display:flex}
 /* ---------- ACCUEIL ---------- */
 #home{flex-direction:column;gap:var(--space-4);
@@ -260,7 +262,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .done-screen p{color:var(--mute);font-size:var(--t-m);margin:0;max-width:520px;line-height:1.5}
 .done-screen svg.burst{width:150px;height:150px}
 /* modal */
-.sheet{position:fixed;inset:0;background:var(--voile-fond);display:none;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sheet{position:fixed;inset:0;bottom:var(--bas);background:var(--voile-fond);display:none;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .sheet.on{display:flex}
 .sheet .box{width:min(760px,90vw);max-height:86vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-xl);padding:calc(var(--inset-bar) - 1px)}
 .sheet h2{font-size:var(--t-l);margin-bottom:var(--space-4)}
