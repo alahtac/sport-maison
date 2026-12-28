@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=88">
-<link rel="icon" type="image/png" href="icon-192.png?v=88">
+<link rel="apple-touch-icon" href="icon-180.png?v=89">
+<link rel="icon" type="image/png" href="icon-192.png?v=89">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -118,7 +118,8 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
-.view{position:fixed;inset:0;padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-6));display:none}
+/* iPad, app sur l'écran d'accueil avec barre d'état translucide : inset:0 s'arrête 20 px avant le bas de l'écran ; 100vh couvre tout l'écran */
+.view{position:fixed;inset:0;bottom:auto;height:100vh;padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-6));display:none}
 .view.on{display:flex}
 /* ---------- ACCUEIL ---------- */
 #home{flex-direction:column;gap:var(--space-4);
