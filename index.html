@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=94">
-<link rel="icon" type="image/png" href="icon-192.png?v=94">
+<link rel="apple-touch-icon" href="icon-180.png?v=103">
+<link rel="icon" type="image/png" href="icon-192.png?v=103">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -111,6 +111,8 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .shead{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-6);padding-bottom:var(--space-3);border-bottom:2px solid var(--ink)}
 .shead h1{font-size:var(--t-xl);letter-spacing:-.035em;line-height:1;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kicker{font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+/* même boîte que le lien retour des séances (.kback) : l'en-tête a la même hauteur sur tous les écrans */
+.shead .kicker{display:flex;align-items:center;height:var(--h-s);margin:calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-2))}
 /* progression : 12 segments par semaine de 3, à toucher pour cocher / décocher */
 .hprog{display:flex;align-items:center;gap:var(--space-3)}
 .hprog .lab{font-size:var(--t-xs);font-weight:700;color:var(--mute)}
@@ -182,7 +184,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 #player.on{display:grid;grid-template-columns:1fr 360px}
 .pscene{position:relative;background:radial-gradient(90% 80% at 50% 100%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
 .restmode .pscene{background:radial-gradient(90% 80% at 50% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
-.pfig{position:absolute;left:0;right:0;top:calc(var(--sat) + var(--space-8) + var(--h-m));bottom:calc(var(--sab) + var(--space-8) + var(--barre))}
+.pfig{position:absolute;left:0;right:0;top:calc(var(--sat) + var(--space-8) + var(--h-m));bottom:calc(var(--sab) + var(--space-6) + var(--barre))}
 .pfig svg{position:absolute;inset:0;width:100%;height:100%}
 .restmode .pfig svg{opacity:.5}
 .pclose{position:absolute;top:calc(var(--sat) + var(--space-6));left:calc(var(--sal) + var(--space-6));background:var(--voile-sombre)}
@@ -198,8 +200,11 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .restTag.long{font-size:var(--t-xl);letter-spacing:.02em;text-align:center;padding:0 var(--space-6)}
 /* colonne de droite */
 .pside{background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:var(--space-3);padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) var(--space-6);min-width:0}
-.pside h1{font-size:var(--t-l);letter-spacing:-.02em;line-height:1.08}
-.pside p{margin:0;color:var(--mute);font-size:var(--t-b);line-height:1.4}
+.pside>*{flex:none}
+/* hauteurs fixes : rien ne bouge d'un exercice à l'autre, quelle que soit la longueur des textes */
+.pside .kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pside h1{font-size:var(--t-l);letter-spacing:-.02em;line-height:1.08;height:2.16em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pside p{margin:0;color:var(--mute);font-size:var(--t-b);line-height:1.4;height:4.2em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pbig{margin-top:var(--space-2)}
 .chrono b{display:block;font-size:var(--t-chrono);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:.9}
 .chrono small{display:block;margin-top:var(--space-2);font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -208,12 +213,11 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .ptime[hidden]{display:none}
 .ptime b{display:block;height:100%;width:100%;background:var(--acc);border-radius:var(--r-pill);transition:width .25s linear}
 /* ensuite, puis les commandes */
-.pnext{margin-top:auto;border-top:1px solid var(--line);padding-top:var(--space-3)}
+.pnext{margin-top:auto;border-top:1px solid var(--line);padding-top:var(--space-3);box-sizing:content-box;height:calc(var(--t-xs)*1.4 + var(--t-b)*2.8);overflow:hidden}
 .pnext svg{display:none}
-.pnext small{display:block;font-size:var(--t-xs);color:var(--mute);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.pnext b{display:inline;font-size:var(--t-b)}
-.pnext .badge{background:none!important;padding:0!important;margin-left:var(--space-1)!important;height:auto;color:var(--mute);font-size:var(--t-b)!important}
-.pnext .badge::before{content:"·\00a0"}
+.pnext small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;font-size:var(--t-xs);color:var(--mute);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.pnext b{display:block;font-size:var(--t-b);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnext .badge{display:block;background:none!important;padding:0!important;margin-left:0!important;height:auto;line-height:1.4;color:var(--mute);font-size:var(--t-b)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctl{display:flex;gap:var(--space-2);flex:none}
 .pctl .main{flex:1}
 .done-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);background:radial-gradient(90% 70% at 50% 100%,color-mix(in srgb,var(--acc) 35%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom));z-index:5;text-align:center;padding:var(--space-8)}
@@ -941,7 +945,7 @@ kneepushup:{name:'Pompes sur les genoux', view:'side', mat:1, tip:'Corps aligné
 sideplank:{name:'Gainage latéral', view:'front', ffeet:1, mat:1, hold:1, tip:'Hanche haute, coude sous l’épaule.',
   A:SPA,
   B:SPB},
-hydrant:{name:'Fire hydrants', view:'back', order:'back', mat:1, tip:'Vue de derrière, à quatre pattes. Lève le genou plié sur le côté, comme un chien près d’une bouche d’incendie. Bassin immobile.',
+hydrant:{name:'Fire hydrants', view:'back', order:'back', mat:1, tip:'À quatre pattes, lève le genou plié sur le côté, comme un chien près d’une bouche d’incendie. Bassin immobile.',
   A:{t:180, w:10, sw:15, L:{torso:8, sh:2, ft:2, ua:27, fa:23, neck:4, head:9}, a:{ua:3,fa:0,th:3,sh:0,ft:0}, b:{ua:-3,fa:0,th:-3,sh:0,ft:0}},
   B:{t:180, w:10, sw:15, L:{torso:8, sh:2, ft:2, ua:27, fa:23, neck:4, head:9}, a:{ua:3,fa:0,th:88,sh:10,ft:0}, b:{ua:-3,fa:0,th:-3,sh:0,ft:0}}},
 superman:{name:'Superman', view:'side', mat:1, tip:'Soulève bras et jambes, nuque dans le prolongement du dos.',
@@ -1070,10 +1074,11 @@ function bbox(spec){
 }
 // même échelle pour tous les exercices : le cadre ne « zoome » plus d'une posture à l'autre
 let _GDIM=null;
-function fixedVB(spec,pad,ar){
+function fixedVB(spec,pad,ar,bas){
   if(!_GDIM){ let W=0,H=0; for(const k in EX){ const b=bbox(EX[k]); W=Math.max(W,b.x1-b.x0); H=Math.max(H,G-b.y0); } _GDIM={W,H}; }
-  const b=bbox(spec), yb=G+pad*1.6;
-  let h=_GDIM.H+pad*2.6, w=Math.max(_GDIM.W+pad*2, h*ar); h=w/ar;
+  const b=bbox(spec), yb=bas!=null?bas:G+pad*1.6;   // bas : bord inférieur imposé (sans sol, = G)
+  // sans sol (bas = G) : plus de marge à prévoir sous les pieds, seulement au-dessus
+  let h=_GDIM.H+(bas!=null?pad:pad*2.6), w=Math.max(_GDIM.W+pad*2, h*ar); h=w/ar;
   const cx=(b.x0+b.x1)/2;
   return `${(cx-w/2).toFixed(1)} ${(yb-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
 }
@@ -1145,7 +1150,7 @@ function renderHome(){
     b.onclick=()=>openSession(i);
     b.querySelector('.btn').onclick=e=>{ e.stopPropagation(); openSession(i); startPlayer(i); };
     wrap.appendChild(b);
-    makeFig(b.querySelector('.art'), EX[s.hero], {offset:i*900, vb:'20 -34 220 214'});
+    makeFig(b.querySelector('.art'), EX[s.hero], {offset:i*900, sansSol:1, vb:'20 -34 220 204'});
   });
   EXTRAS.forEach((x,i)=>{
     const b=document.createElement('button'); b.className='pilx';
@@ -1236,15 +1241,11 @@ function selectTab(i){
   selectEx(0);
 }
 let stageFig=null;
-// cadrage du grand aperçu : chaque exercice remplit le bloc (marge en haut pour Départ / Arrivée),
-// sans sol : les pieds posent directement sur le trait du bloc d'infos
+// cadrage du grand aperçu : même échelle pour tous les exercices (comme dans le lecteur),
+// sans sol : les pieds posent sur le trait du bloc d'infos ; le plus haut (squat sauté) touche presque le haut
 function stageVB(e,host){
   const ar=(host.clientWidth&&host.clientHeight)? host.clientWidth/host.clientHeight : 1.5;
-  let [x,y,w,h]=fitVB(e,12,ar).split(' ').map(Number);
-  h=G+4.75-y;                       // bas du cadre = dessous des pieds (demi-épaisseur du trait)
-  const top=h*0.16; y-=top; h+=top;
-  if(h*ar<w){ const nh=w/ar; y-=nh-h; h=nh; } else { const nw=h*ar; x-=(nw-w)/2; w=nw; }
-  return `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+  return fixedVB(e,6,ar,G);
 }
 function selectEx(j){
   cur.idx=j; const it=cur.list[j], e=EX[it.ex];
@@ -1329,6 +1330,8 @@ function startPlayer(key){
   goStep(0);
   clearInterval(PL.timer); PL.timer=setInterval(tick,200);
 }
+// proportions réelles de la scène : la silhouette prend toute la place disponible
+function ratioScene(h){ return (h.clientWidth&&h.clientHeight)? h.clientWidth/h.clientHeight : 1.1; }
 function goStep(i){
   PL.i=Math.max(0,Math.min(i,PL.steps.length-1));
   const st=PL.steps[PL.i];
@@ -1339,17 +1342,17 @@ function goStep(i){
   const nextEx = PL.steps.slice(PL.i+ (st.type==='ex'?1:1)).find(s=>s.type==='ex');
   $('player').classList.toggle('restmode', st.type==='rest');
   if(st.type==='rest'){ const t=$('pRestTag'); t.textContent = st.sw ? st.label : st.label==='Prépare-toi' ? 'Prêt ?' : 'Repos'; t.classList.toggle('long', !!st.sw); }
-  $('pSect').textContent = st.sect;
+  $('pSect').textContent = st.sect.replace(' avec haltères','').replace(' cardio','');   // libellés courts, comme les onglets
   if(st.type==='ex'){
     const e=EX[st.it.ex];
-    makeFig(host,e,{ghost:1, vb:fixedVB(e,22,1.1)});
+    makeFig(host,e,{ghost:1, sansSol:1, vb:fixedVB(e,8,ratioScene(host),G)});
     $('pEy').textContent = VIEWNAME[e.view] + (st.side ? (st.side===1?' · 1er côté':' · 2e côté') : '');
     $('pName').textContent=e.name; $('pTip').textContent=(e.tip||'')+(st.it.time||/descen/i.test(e.tip||'')?'':' Descente en 3 s.');
     if(st.it.time){ PL.dur=st.it.time; ring(st.it.time,st.it.time,'secondes'); $('pMain').textContent='Passer'; }
     else { PL.dur=0; repsRing(st.it.reps); $('pMain').textContent='Fait ✓'; }
   } else {
     const e = nextEx ? EX[nextEx.it.ex] : null;
-    if(e) makeFig(host,e,{ghost:1, vb:fixedVB(e,22,1.1)});
+    if(e) makeFig(host,e,{ghost:1, sansSol:1, vb:fixedVB(e,8,ratioScene(host),G)});
     $('pEy').textContent=st.sw?'Changement':'Pause'; $('pName').textContent=st.label; $('pTip').textContent= st.mv ? (e?'Prochain étirement : '+e.name:'') : st.sw ? 'Même exercice, de l’autre côté.' : e? 'Prochain exercice : '+e.name : '';
     PL.dur=st.time; ring(st.time,st.time,st.sw?'changement':'repos'); $('pMain').textContent=st.sw?'Passer':'Passer le repos';
   }
@@ -1358,16 +1361,16 @@ function goStep(i){
   const pn=$('pNext'); clearFigs(pn); pn.innerHTML='';
   const target = st.type==='ex' ? nextEx : nextEx;
   if(target && (st.type==='ex')){
-    pn.style.display='flex';
+    pn.style.visibility='';
     const holder=document.createElement('span'); pn.appendChild(holder);
     makeFig(holder,EX[target.it.ex],{static:1,vb:fitVB(EX[target.it.ex],14,1)}); pn.replaceChild(holder.firstChild,holder);
     pn.insertAdjacentHTML('beforeend',`<div><small>Ensuite${nx&&nx.type==='rest'?' · après '+nx.time+' s de repos':''}</small><b>${EX[target.it.ex].name}</b> <span class="badge" style="margin-left:6px;padding:4px 10px;font-size:12px">${target.it.dose}</span></div>`);
   } else if(st.type==='rest' && nextEx){
-    pn.style.display='flex';
+    pn.style.visibility='';
     const holder=document.createElement('span'); pn.appendChild(holder);
     makeFig(holder,EX[nextEx.it.ex],{static:0,vb:fitVB(EX[nextEx.it.ex],14,1)}); pn.replaceChild(holder.firstChild,holder);
     pn.insertAdjacentHTML('beforeend',`<div><small>À venir</small><b>${EX[nextEx.it.ex].name}</b> <span class="badge" style="margin-left:6px;padding:4px 10px;font-size:12px">${nextEx.it.dose}</span></div>`);
-  } else pn.style.display='none';
+  } else pn.style.visibility='hidden';   // garde sa place : les commandes ne bougent pas
 }
 // barre de progression en segments : échauffement, chaque tour, finisher, étirements
 function segKey(sect){ const t=sect.match(/Tour \d+\/\d+/); return t?t[0]:sect.replace(/ · .*/,''); }
@@ -1382,7 +1385,9 @@ function fillSegs(i){
 }
 function repsRing(n){
   $('pTime').hidden=true;
-  $('pBig').innerHTML=`<div class="chrono reps"><b>${n}</b><small>répétitions</small></div>`;
+  // le grand chiffre seul (« 10 »), le reste (« par jambe ») passe dans la légende : toujours une seule ligne
+  const [nb,par]=String(n).split('/').map(x=>x.trim());
+  $('pBig').innerHTML=`<div class="chrono reps"><b>${nb}</b><small>répétitions${par?' par '+par:''}</small></div>`;
 }
 function ring(left,total,label){
   const t=$('pTime'), g=$('rg'); t.hidden=false;
