@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=72">
-<link rel="icon" type="image/png" href="icon-192.png?v=72">
+<link rel="apple-touch-icon" href="icon-180.png?v=73">
+<link rel="icon" type="image/png" href="icon-192.png?v=73">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 :root{
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{overflow:hidden;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;text-align:inherit}
 .view{position:fixed;inset:0;padding:calc(var(--sat) + 22px) calc(var(--sar) + 28px) calc(var(--sab) + 22px) calc(var(--sal) + 28px);display:none}
 .view.on{display:flex}
 .eyebrow{font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
@@ -78,8 +78,9 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 /* réglages (colonne de la séance 3) */
 .hset{justify-content:space-between;padding:0 12px}
 .silsw{position:relative;width:92px;height:44px;border-radius:var(--r-m);background:var(--card);display:flex;flex:none;padding:4px}
-.silsw .thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:var(--r-s);background:var(--card2);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
-.silsw.m .thumb{transform:translateX(100%)}
+.silsw{cursor:pointer;overflow:hidden}
+.silsw .thumb{position:absolute;top:4px;left:4px;width:42px;height:36px;border-radius:var(--r-s);background:var(--card2);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
+.silsw.m .thumb{transform:translateX(42px)}
 .silsw .g{position:relative;flex:1;display:grid;place-items:center;color:var(--dim);transition:color .25s}
 .silsw .g svg{width:18px;height:18px}
 .silsw:not(.m) .f,.silsw.m .m{color:var(--ink)}
@@ -87,8 +88,9 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .library svg{color:var(--warm)}
 /* séances */
 .sessions{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;min-height:0}
-.scard{position:relative;border-radius:var(--r-xl);overflow:hidden;display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);transition:transform .15s}
+.scard{align-items:stretch;position:relative;border-radius:var(--r-xl);overflow:hidden;display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);transition:transform .15s}
 .scard:active{transform:scale(.98)}
+.scard>.art,.scard>.txt{width:100%}  /* Safari : les enfants d'un bouton ne s'étirent pas toujours */
 .scard .art{flex:1;min-height:0;background:radial-gradient(110% 90% at 50% 100%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%),linear-gradient(180deg,#2A2E58,#1E2142)}
 .scard .art svg,.xcard .art svg{width:100%;height:100%}
 .scard .txt{flex:none;padding:12px 18px 16px;display:flex;align-items:flex-end;gap:10px}
@@ -100,7 +102,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .scard .next{position:absolute;top:14px;left:14px;z-index:2;background:var(--acc);color:var(--bg);font-weight:800;font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r-pill)}
 /* échauffement, finisher, étirements */
 .extras{flex:none;height:180px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.xcard{border-radius:var(--r-l);overflow:hidden;display:flex;align-items:center;gap:6px;text-align:left;background:var(--bg2);border:1px solid var(--line);padding-right:14px}
+.xcard{width:100%;border-radius:var(--r-l);overflow:hidden;display:flex;align-items:center;gap:6px;text-align:left;background:var(--bg2);border:1px solid var(--line);padding-right:14px}
 .xcard:active{background:var(--card)}
 .xcard .art{width:165px;height:100%;flex:none;background:radial-gradient(100% 90% at 50% 100%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%),linear-gradient(180deg,#2A2E58,#1E2142)}
 .xcard b{font-size:var(--t-m);display:block;margin-top:2px}
@@ -132,7 +134,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .item.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg2))}
 .item .art{width:86px;align-self:stretch;flex:none;background:radial-gradient(110% 90% at 50% 100%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%),linear-gradient(180deg,#2A2E58,#1E2142)}
 .item .art svg{width:100%;height:100%;display:block}
-.item .tx{min-width:0;padding:8px 0}
+.item .tx{flex:1;min-width:0;padding:8px 0}
 .item .k{font-size:var(--t-xs);font-weight:800;color:var(--dim)}
 .item .n{font-weight:700;font-size:var(--t-b);line-height:1.2;margin:2px 0 5px}
 .item .d{display:inline-flex;align-items:center;min-height:24px;padding:3px 10px;line-height:1.25;border-radius:var(--r-pill);font-size:13px;font-weight:800;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
@@ -273,7 +275,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 <section class="view on" id="home">
   <div class="htop">
     <div class="hcard hprog"><div class="track" id="track"></div><button class="btn ghost icon reset" id="resetBtn" aria-label="Remettre la progression à zéro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/></svg></button></div>
-    <div class="hcard hset"><button class="silsw" id="silSw" role="switch" aria-label="Silhouette : femme ou homme"><span class="thumb"></span><span class="g f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></svg></span><span class="g m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><button class="btn secondary library" id="libBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Tous les exercices</button></div>
+    <div class="hcard hset"><div class="silsw" id="silSw" role="switch" tabindex="0" aria-label="Silhouette : femme ou homme"><span class="thumb"></span><span class="g f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></svg></span><span class="g m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></div><button class="btn secondary library" id="libBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Tous les exercices</button></div>
   </div>
   <div class="sessions" id="sessions"></div>
   <div class="extras" id="extras"></div>
