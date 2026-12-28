@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=103">
-<link rel="icon" type="image/png" href="icon-192.png?v=103">
+<link rel="apple-touch-icon" href="icon-180.png?v=111">
+<link rel="icon" type="image/png" href="icon-192.png?v=111">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -27,15 +27,12 @@
   --seance-1:#FF6B57;
   --seance-2:#9B7CFF;
   --seance-3:#22C7A9;
-  --echauffement:#5CB8FF;
-  --finisher:#FFB547;
-  --etirements:#F98BC6;
+  --commun:#5CB8FF;
   --acc:var(--seance-1);
   --art-top:#2A2E58;
   --art-bottom:#1E2142;
   --voile-clair-fort:rgba(255,255,255,.14);
   --voile-sombre:rgba(0,0,0,.2);
-  --voile-fond:rgba(8,9,20,.6);
   --sil:#F3F1EA;
   --sil-face:#D9D7EA;
   --sil-far:#8C90BC;
@@ -53,7 +50,6 @@
   --h-s:40px;
   --h-m:52px;
   --h-l:64px;
-  --picto-s:16px;
   --picto-m:20px;
   --barre:12px;
   --space-1:4px;
@@ -62,7 +58,6 @@
   --space-4:16px;
   --space-6:24px;
   --space-8:32px;
-  --inset-bar:14px;
   --ombre:0 4px 24px rgba(0,0,0,.4);
   --t-xl:54px;
   --t-l:28px;
@@ -107,21 +102,27 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .view.on{display:flex}
 /* ---------- ACCUEIL (v93 : disposition « Studio » : en-tête souligné, séances en lignes numérotées) ---------- */
 #home{flex-direction:column;background:radial-gradient(60% 70% at 70% 100%,color-mix(in srgb,var(--seance-1) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
-/* en-tête commun à l'accueil et aux séances : sur-titre, grand titre, trait */
-.shead{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-6);padding-bottom:var(--space-3);border-bottom:2px solid var(--ink)}
-.shead h1{font-size:var(--t-xl);letter-spacing:-.035em;line-height:1;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* en-tête commun (v105) : un bandeau en pilule, fond --bg2 et filet --line ; sur-titre + titre --t-l,
+   puis à droite la progression (accueil) ou les infos en pastilles et Démarrer (séances) */
+.shead{flex:none;display:flex;align-items:center;gap:var(--space-4);height:calc(var(--h-m) + 2 * var(--space-3));box-sizing:border-box;padding:0 var(--space-3) 0 var(--space-6);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-pill)}
+.shead .t{flex:1;min-width:0}
+.shead h1{font-size:var(--t-l);letter-spacing:-.02em;line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kicker{font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-/* même boîte que le lien retour des séances (.kback) : l'en-tête a la même hauteur sur tous les écrans */
-.shead .kicker{display:flex;align-items:center;height:var(--h-s);margin:calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-2))}
+.shead .kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* progression : 12 segments par semaine de 3, à toucher pour cocher / décocher */
 .hprog{display:flex;align-items:center;gap:var(--space-3)}
 .hprog .lab{font-size:var(--t-xs);font-weight:700;color:var(--mute)}
-.track{display:flex;gap:var(--space-3)}
-.wkg{display:flex;gap:var(--space-1)}
-.nd{width:28px;height:var(--h-s);display:flex;align-items:center}
-.nd::before{content:"";display:block;width:100%;height:var(--space-2);border-radius:var(--r-pill);background:var(--line)}
-.nd.done::before{background:var(--ink)}
-.nd.next::before{background:var(--c)}
+.track{display:flex;gap:var(--space-2)}
+/* frise : semaine en cours sur fond --card ; un rond par séance, plein dans la couleur de sa séance une fois faite (coche),
+   cerclé de cette couleur pour la prochaine, --card avec son numéro pour celles à venir */
+.wkg{display:flex;align-items:center;gap:var(--space-1);height:var(--h-s);padding:0 var(--space-1);border-radius:var(--r-pill)}
+.wkg.cur{background:var(--card)}
+.nd{width:calc(var(--h-xs) + var(--space-1));height:calc(var(--h-xs) + var(--space-1));border-radius:var(--r-pill);flex:none;display:grid;place-items:center;font-weight:800;font-size:var(--t-s);background:var(--card);color:var(--dim);transition:.2s}
+.wkg.cur .nd:not(.done):not(.next){background:var(--card2)}
+.nd.done{background:var(--c);color:var(--bg)}
+.nd svg{width:var(--t-b);height:var(--t-b)}
+.nd.next{background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--ink);box-shadow:0 0 0 2px var(--c) inset}
+.nd:active{transform:scale(.92)}
 .reset{color:var(--dim);width:var(--h-s);height:var(--h-s)}
 /* les trois séances */
 .rows{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -139,17 +140,13 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .pilx{flex:1;min-width:0;height:var(--h-m);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:0 var(--space-4) 0 var(--space-6);border-radius:var(--r-pill);background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:var(--t-b);white-space:nowrap}
 .pilx span{color:var(--mute);font-weight:600;font-size:var(--t-s)}
 .pilx:active{background:var(--card)}
-/* fenêtre de confirmation */
-.confirm{text-align:center}
-.confirm h2,.confirm p{padding:var(--space-3) var(--space-3) 0}
-.confirm p{color:var(--mute);font-size:var(--t-b);line-height:1.45;margin:0 0 var(--space-6);padding-top:0}
-.confirm .row{display:flex;gap:var(--space-3);border:0;padding:0}
-.confirm .row .btn{flex:1}
 /* ---------- SÉANCE / BLOC COMMUN / BIBLIOTHÈQUE (v93 : disposition « Studio ») ---------- */
 #session{flex-direction:column;background:radial-gradient(60% 70% at 72% 100%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
-#session .shead .t{min-width:0}
-.kback{display:inline-flex;align-items:center;gap:var(--space-2);height:var(--h-s);margin:calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-1));padding:0 var(--space-1);font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.kback svg{width:var(--picto-s);height:var(--picto-s)}
+/* en-tête des séances : bouton retour rond, puis sur-titre + titre, infos en pastilles, Démarrer */
+#session .shead{padding-left:var(--space-3)}
+#session .shead .t{flex:0 1 auto}
+.shead .pills{flex:1;min-width:0;display:flex;gap:var(--space-2);overflow:hidden}
+.shead .pills .badge{color:var(--mute);white-space:nowrap}
 .split{flex:1;min-height:0;display:flex;gap:var(--space-6);padding-top:var(--space-4)}
 .col{width:372px;flex:none;display:flex;flex-direction:column;min-height:0}
 /* onglets en texte, soulignés dans la couleur de séance */
@@ -172,10 +169,10 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .phase{position:absolute;top:var(--space-4);left:var(--space-4);display:flex;gap:var(--space-2)}
 .phase span{display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);font-size:var(--t-xs);font-weight:700;background:var(--voile-sombre);color:var(--dim);transition:.25s}
 .phase span.on{background:var(--ink);color:var(--bg)}
-.stage .info{flex:none;display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-6);background:var(--bg2);border-top:1px solid var(--line)}
-.stage .info h2{font-size:var(--t-m);line-height:1.15;margin-top:var(--space-1)}
-.stage .info p{margin:var(--space-1) 0 0;color:var(--mute);font-size:var(--t-s);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.stage .info .use{font-size:var(--t-s);font-weight:700;color:var(--mute);margin-top:var(--space-1)}
+.stage .info{flex:none;box-sizing:border-box;height:calc(2 * var(--h-l) + var(--space-4));display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-6);background:var(--bg2);border-top:1px solid var(--line)}
+.stage .info h2{font-size:var(--t-m);line-height:1.15;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .info p{margin:var(--space-1) 0 0;color:var(--mute);font-size:var(--t-s);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stage .info .use{font-size:var(--t-s);line-height:1.4;font-weight:700;color:var(--mute);margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .info .use:empty{display:none}
 .dose{flex:none;font-size:var(--t-b);font-weight:800;border:2px solid var(--ink);border-radius:var(--r-pill);padding:var(--space-2) var(--space-4);white-space:nowrap}
 .nav2{display:none}
@@ -225,29 +222,14 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .done-screen h1{font-size:var(--t-xl)}
 .done-screen p{color:var(--mute);font-size:var(--t-m);margin:0;max-width:520px;line-height:1.5}
 .done-screen svg.burst{width:150px;height:150px}
-/* modal */
-.sheet{position:fixed;inset:0;background:var(--voile-fond);display:none;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.sheet.on{display:flex}
-.sheet .box{width:min(760px,90vw);max-height:86vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-xl);padding:calc(var(--inset-bar) - 1px)}
-.sheet h2{font-size:var(--t-l);margin-bottom:var(--space-4)}
-.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-3)}
-.wl{background:var(--card);border-radius:var(--r-l);overflow:hidden}
-.wl svg{width:100%;height:130px;display:block}
-.wl div{padding:var(--space-3) var(--inset-bar) var(--inset-bar)}
-.wl b{display:block;font-size:var(--t-s)}
-.wl span{font-size:var(--t-xs);color:var(--mute);font-weight:700}
-.sheet .close{margin-top:var(--space-4);height:var(--h-m);width:100%;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-weight:800;font-size:var(--t-b)}
-
-/* rotate hint (portrait) */
+/* ---------- PORTRAIT (v109) : l'app est en paysage seulement ----------
+   Safari sur iPad ignore l'orientation du manifeste : en portrait, un écran plein invite à tourner la tablette. */
 .rot{display:none}
-@media (orientation:portrait) and (max-width:1100px){
-  .rot{display:flex;position:fixed;left:50%;bottom:calc(var(--sab) + var(--space-4));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:var(--space-3) var(--space-4);border-radius:var(--r-pill);font-weight:700;font-size:var(--t-s);align-items:center;gap:var(--space-3);box-shadow:var(--ombre)}
-  .rot svg{width:var(--picto-m);height:var(--picto-m)}
-  /* portrait : tout s'empile */
-  #home,#session{overflow:auto}
-  .split{flex-direction:column}
-  .col{width:auto}
-  #player.on{grid-template-columns:1fr;grid-template-rows:1fr auto}
+@media (orientation:portrait){
+  .rot{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);background:linear-gradient(180deg,var(--art-top),var(--art-bottom));color:var(--ink);text-align:center}
+  .rot svg{width:var(--h-l);height:var(--h-l);margin-bottom:var(--space-3)}
+  .rot b{font-size:var(--t-l);font-weight:800;letter-spacing:-.02em}
+  .rot span{font-size:var(--t-b);color:var(--mute)}
 }
 </style>
 </head>
@@ -266,7 +248,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 <!-- ACCUEIL (v93 : disposition « Studio ») -->
 <section class="view on" id="home">
   <header class="shead">
-    <div><div class="kicker" id="hKick"></div><h1>Cette semaine</h1></div>
+    <div class="t"><div class="kicker" id="hKick"></div><h1>Cette semaine</h1></div>
     <div class="hprog"><span class="lab" id="hCount"></span><div class="track" id="track"></div><button class="btn ghost icon reset" id="resetBtn" aria-label="Remettre la progression à zéro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4.5H9"/></svg></button></div>
   </header>
   <div class="rows" id="sessions"></div>
@@ -276,7 +258,9 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 <!-- SÉANCE, BLOC COMMUN, BIBLIOTHÈQUE -->
 <section class="view" id="session">
   <header class="shead">
-    <div class="t"><button class="kback" data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="sEy"></span></button><h1 id="sTitle"></h1></div>
+    <button class="btn secondary icon" data-act="home" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t"><div class="kicker" id="sEy"></div><h1 id="sTitle"></h1></div>
+    <div class="pills" id="sPills"></div>
     <button class="btn primary" id="sGo"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 5.6v12.8a1.2 1.2 0 0 0 1.8 1l10.2-6.4a1.2 1.2 0 0 0 0-2L8.6 4.6A1.2 1.2 0 0 0 6.8 5.6z"/></svg>Démarrer</button>
   </header>
   <div class="split">
@@ -326,8 +310,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
   </div>
 </section>
 
-<div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
-<div class="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-7A1.5 1.5 0 0 1 4.5 10zM6.5 6.5a8 8 0 0 1 11 0M17.5 3.5v3h-3"/></svg>Tourne ta tablette en paysage pour plus de confort</div>
+<div class="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-7A1.5 1.5 0 0 1 4.5 10zM6.5 6.5a8 8 0 0 1 11 0M17.5 3.5v3h-3"/></svg><b>Tourne ta tablette</b><span>L’app s’utilise en paysage.</span></div>
 
 <script>
 /* =========================================================
@@ -348,6 +331,7 @@ const PICTO = {
   tours: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3l3 3-3 3M4.5 11V10a4 4 0 0 1 4-4h11M7.5 21l-3-3 3-3M19.5 13v1a4 4 0 0 1-4 4h-11"/></svg>',
   chrono: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 10v3.5l2 1.5M9.5 2.5h5"/></svg>',
   tourner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-7A1.5 1.5 0 0 1 4.5 10zM6.5 6.5a8 8 0 0 1 11 0M17.5 3.5v3h-3"/></svg>',
+  coche: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 /* =========================================================
    1. MOTEUR DE FIGURES (cinématique directe, angles absolus)
@@ -377,6 +361,7 @@ function lerp(A,B,k){
   o.L={}; for(const j in A.L) o.L[j]=m(A.L[j],B.L[j]);
   for(const s of ['La','Lb']) if(A[s]||B[s]){ const a=A[s]||{}, b=B[s]||{}; o[s]={}; for(const j of new Set([...Object.keys(a),...Object.keys(b)])) o[s][j]=m(a[j]??A.L[j], b[j]??B.L[j]); }
   if(A.pin){ o.pin={...A.pin, x:m(A.pin.x,B.pin?B.pin.x:A.pin.x), y:m(A.pin.y,B.pin?B.pin.y:A.pin.y)}; }
+  for(const s of ['ikFoot','ikHand']) if(A[s]){ const b=B[s]||A[s]; o[s]={...A[s], x:m(A[s].x,b.x), y:m(A[s].y??b.y,b.y??A[s].y)}; }
   return o;
 }
 function fk(p){
@@ -408,7 +393,21 @@ function fk(p){
   }
   dy-=p.lift;
   for(const k in J){ J[k]=[J[k][0]+dx, J[k][1]+dy]; }
+  // cinématique inverse : pieds ou mains posés à un point fixe (ex. pieds au sol pendant un crunch,
+  // mains au sol pendant une pompe) ; le genou / le coude se plie du côté donné par bend (1 ou -1)
+  if(p.ikFoot) for(const s of ['a','b']){ const q=p.ikFoot, T=[q.x+(q['dx'+s]||0), q.y??G-ANK];
+    const Ls=p['L'+s]?{...L,...p['L'+s]}:L, k=ik2(J['hip'+s],T,Ls.th,Ls.sh,q.bend||1);
+    J['knee'+s]=k; J['ank'+s]=T; J['toe'+s]=add(T,p[s].ft,Ls.ft); }
+  if(p.ikHand) for(const s of ['a','b']){ const q=p.ikHand, T=[q.x+(q['dx'+s]||0), q.y??G-5];
+    const Ls=p['L'+s]?{...L,...p['L'+s]}:L, e=ik2(J['sho'+s],T,Ls.ua,Ls.fa,q.bend||1);
+    J['elb'+s]=e; J['hand'+s]=T; }
   return J;
+}
+// deux segments P→M→T de longueurs l1, l2 : renvoie M (cible ramenée à portée si trop loin)
+function ik2(P,T,l1,l2,bend){
+  const vx=T[0]-P[0], vy=T[1]-P[1], d=Math.min(Math.hypot(vx,vy),l1+l2-0.01)||0.01;
+  const a=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))))/d2r;
+  return add(P, Math.atan2(vx,vy)/d2r + bend*a, l1);
 }
 const f1 = n => n.toFixed(1);
 const ln = (a,b,w,c,extra='') => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${extra}/>`;
@@ -838,6 +837,8 @@ const FR = {t:180, w:8.8, sw:15.8, a:{ua:4.25,fa:10.2,th:1.1,sh:0.3,ft:90}, b:{u
 const S = (o)=>({...ST,...o, a:{...ST.a,...(o.a||{})}, b:{...ST.b,...(o.b||{})}});
 const F = (o)=>({...FR,...o, a:{...FR.a,...(o.a||{})}, b:{...FR.b,...(o.b||{})}});
 const LYING = {t:-90, x:120};
+// allongé sur le dos : bassin à G-13 et tête relevée de 10° (hd:-10) pour que les fesses et les cheveux posent sur le sol sans le traverser ;
+// ikFoot / ikHand gardent les pieds ou les mains au même point du sol pendant tout le mouvement
 
 // gainage latéral vu de face : a = côté sol (avant-bras raccourci, pointé vers nous), b = bras levé
 const SP = (t,top)=>({...FR, t, pin:{j:'elba',x:176}, La:{fa:9}, a:{ua:0,fa:90,th:t-183,sh:t-183,ft:-90}, b:{ua:top,fa:top,th:t-177.5,sh:t-177.5,ft:-90}});
@@ -855,11 +856,11 @@ squat:{name:'Squats sans charge', view:'side', tip:'Fesses en arrière, poids su
   A:S({pin:{j:'anka',x:140}, a:{ua:10,fa:10}, b:{ua:5,fa:5}}),
   B:S({t:150,pin:{j:'anka',x:140}, a:{th:78,sh:-22,ua:85,fa:88}, b:{th:78,sh:-22,ua:85,fa:88}})},
 bridge:{name:'Pont fessier', view:'side', mat:1, tip:'Serre les fessiers 1 s en haut, sans cambrer le dos.',
-  A:{t:-90, pin:{j:'anka',x:178}, a:{th:153,sh:-16,ft:90,ua:85,fa:90}, b:{th:153,sh:-16,ft:90,ua:85,fa:90}},
-  B:{t:-66, hd:-24, pin:{j:'anka',x:178}, a:{th:118,sh:-6,ft:90,ua:88,fa:90}, b:{th:118,sh:-6,ft:90,ua:88,fa:90}}},
+  A:{t:-90, hd:-10, pin:{j:'H',x:170,y:G-13}, ikFoot:{x:178,bend:1}, a:{ft:90,ua:87,fa:91}, b:{ft:90,ua:87,fa:91}},
+  B:{t:-66, hd:-30, pin:{j:'H',x:145,y:137.5}, ikFoot:{x:178,bend:1}, a:{ft:90,ua:89,fa:91}, b:{ft:90,ua:89,fa:91}}},
 rotations:{name:'Rotations de bassin et de tronc', view:'front', tip:'Mains sur les hanches, grands cercles lents.',
-  A:F({t:172, x:122, a:{ua:48,fa:-55}, b:{ua:-48,fa:55}}),
-  B:F({t:188, x:138, a:{ua:48,fa:-55}, b:{ua:-48,fa:55}})},
+  A:F({t:176, pin:{j:'anka',x:140}, Lb:{sh:40.2}, a:{ua:48,fa:-55,th:6.8,sh:6.0}, b:{ua:-48,fa:55,th:4.6,sh:5.4}}),
+  B:F({t:184, pin:{j:'anka',x:140}, La:{sh:40.2}, a:{ua:48,fa:-55,th:-4.6,sh:-5.4}, b:{ua:-48,fa:55,th:-6.8,sh:-6.0}})},
 
 /* ---- séance 1 ---- */
 sumo:{name:'Squat sumo avec haltère', view:'front', db:'one', tip:'Pieds écartés, pointes ouvertes. Descends en 3 s, pousse sur les talons.',
@@ -902,17 +903,17 @@ plank:{name:'Planche', view:'side', mat:1, hold:1, tip:'Corps aligné, ventre et
   A:{t:95, pin:{j:'elba',x:176}, a:{ua:0,fa:90,th:-82,sh:-82,ft:-8}, b:{ua:0,fa:90,th:-82,sh:-82,ft:-8}},
   B:{t:95, hd:4, pin:{j:'elba',x:176}, a:{ua:0,fa:90,th:-82,sh:-82,ft:-8}, b:{ua:0,fa:90,th:-82,sh:-82,ft:-8}}},
 crunch:{name:'Crunch', view:'side', mat:1, tip:'Menton décollé de la poitrine, souffle en montant.',
-  A:{t:-90, pin:{j:'H',x:142,y:G-8}, a:{ua:-150,fa:-6,th:140,sh:34,ft:90}, b:{ua:-150,fa:-6,th:140,sh:34,ft:90}},
-  B:{t:-120, hd:-12, pin:{j:'H',x:142,y:G-8}, a:{ua:-182,fa:-36,th:140,sh:34,ft:90}, b:{ua:-182,fa:-36,th:140,sh:34,ft:90}}},
+  A:{t:-90, hd:-10, pin:{j:'H',x:142,y:G-12.9}, ikFoot:{x:191,bend:1}, a:{ua:-150,fa:-6,ft:90}, b:{ua:-150,fa:-6,ft:90}},
+  B:{t:-120, hd:-12, pin:{j:'H',x:142,y:G-16.1}, ikFoot:{x:191,bend:1}, a:{ua:-182,fa:-36,ft:90}, b:{ua:-182,fa:-36,ft:90}}},
 bicycle:{name:'Bicycle crunch', view:'side', mat:1, tip:'Coude vers le genou opposé, mouvement lent.',
-  A:{t:-112, hd:-10, pin:{j:'H',x:132,y:G-8}, a:{ua:-170,fa:-30,th:160,sh:80,ft:170}, b:{ua:-170,fa:-30,th:105,sh:105,ft:195}},
-  B:{t:-112, hd:-10, pin:{j:'H',x:132,y:G-8}, a:{ua:-170,fa:-30,th:105,sh:105,ft:195}, b:{ua:-170,fa:-30,th:160,sh:80,ft:170}}},
+  A:{t:-112, hd:-10, pin:{j:'H',x:132,y:G-15.5}, a:{ua:-170,fa:-30,th:160,sh:80,ft:170}, b:{ua:-170,fa:-30,th:105,sh:105,ft:195}},
+  B:{t:-112, hd:-10, pin:{j:'H',x:132,y:G-15.5}, a:{ua:-170,fa:-30,th:105,sh:105,ft:195}, b:{ua:-170,fa:-30,th:160,sh:80,ft:170}}},
 deadbug:{name:'Dead bug', view:'side', mat:1, tip:'Lombaires plaquées au sol, bras et jambe opposés.',
-  A:{t:-90, pin:{j:'H',x:140,y:G-8}, a:{ua:-180,fa:-180,th:180,sh:90,ft:180}, b:{ua:180,fa:180,th:180,sh:90,ft:180}},
-  B:{t:-90, pin:{j:'H',x:140,y:G-8}, a:{ua:-82,fa:-84,th:180,sh:90,ft:180}, b:{ua:180,fa:180,th:100,sh:100,ft:190}}},
+  A:{t:-90, hd:-10, pin:{j:'H',x:140,y:G-12.9}, a:{ua:-180,fa:-180,th:180,sh:90,ft:180}, b:{ua:180,fa:180,th:180,sh:90,ft:180}},
+  B:{t:-90, hd:-10, pin:{j:'H',x:140,y:G-12.9}, a:{ua:-84,fa:-86,th:180,sh:90,ft:180}, b:{ua:180,fa:180,th:100,sh:100,ft:190}}},
 legraise:{name:'Relevé de jambes', view:'side', mat:1, tip:'Descends les jambes sans cambrer le dos.',
-  A:{t:-90, pin:{j:'H',x:130,y:G-8}, a:{ua:88,fa:90,th:178,sh:178,ft:268}, b:{ua:88,fa:90,th:178,sh:178,ft:268}},
-  B:{t:-90, pin:{j:'H',x:130,y:G-8}, a:{ua:88,fa:90,th:100,sh:100,ft:190}, b:{ua:88,fa:90,th:100,sh:100,ft:190}}},
+  A:{t:-90, hd:-10, pin:{j:'H',x:130,y:G-12.8}, a:{ua:88,fa:90,th:178,sh:178,ft:268}, b:{ua:88,fa:90,th:178,sh:178,ft:268}},
+  B:{t:-90, hd:-10, pin:{j:'H',x:130,y:G-12.8}, a:{ua:88,fa:90,th:100,sh:100,ft:190}, b:{ua:88,fa:90,th:100,sh:100,ft:190}}},
 
 /* ---- séance 2 : bras ---- */
 curl:{name:'Curl biceps', view:'side', db:1, tip:'Coudes collés au corps, descente lente.',
@@ -940,8 +941,8 @@ rdl:{name:'Soulevé de terre roumain', view:'side', db:1, tip:'Dos plat, envoie 
   A:S({pin:{j:'anka',x:132}}),
   B:S({t:100, hd:-10, pin:{j:'anka',x:132}, a:{th:20,sh:-4,ua:0,fa:0}, b:{th:20,sh:-4,ua:0,fa:0}})},
 kneepushup:{name:'Pompes sur les genoux', view:'side', mat:1, tip:'Corps aligné des genoux à la tête.',
-  A:{t:127, pin:{j:'handa',x:182}, a:{ua:0,fa:0,th:-53,sh:-112,ft:-102}, b:{ua:0,fa:0,th:-53,sh:-112,ft:-102}},
-  B:{t:103, pin:{j:'handa',x:182}, a:{ua:-100,fa:15,th:-77,sh:-112,ft:-102}, b:{ua:-100,fa:15,th:-77,sh:-112,ft:-102}}},
+  A:{t:127, pin:{j:'kneea',x:115,y:G-9.8}, ikHand:{x:182,y:G-10.4,bend:-1}, a:{th:-53,sh:-112,ft:-102}, b:{th:-53,sh:-112,ft:-102}},
+  B:{t:103, pin:{j:'kneea',x:115,y:G-9.3}, ikHand:{x:182,y:G-9,bend:-1}, a:{th:-77,sh:-112,ft:-102}, b:{th:-77,sh:-112,ft:-102}}},
 sideplank:{name:'Gainage latéral', view:'front', ffeet:1, mat:1, hold:1, tip:'Hanche haute, coude sous l’épaule.',
   A:SPA,
   B:SPB},
@@ -957,9 +958,9 @@ quadstretch:{name:'Avant des cuisses', view:'side', hold:1, tip:'Talon vers la f
   A:S({a:{th:-4,sh:-168,ft:-110,ua:-12,fa:-12}, b:{th:0,sh:0,ft:90,ua:95,fa:100}}),
   B:S({hd:3, a:{th:-6,sh:-170,ft:-110,ua:-13,fa:-13}, b:{th:0,sh:0,ft:90,ua:95,fa:102}})},
 glutestretch:{name:'Fessiers', view:'side', mat:1, hold:1, tip:'Sur le dos, cheville sur le genou opposé, tire la cuisse vers toi.',
-  A:{t:-90, pin:{j:'H',x:140,y:G-8}, La:{th:37,sh:26,ft:9}, Lb:{th:36,sh:37},
+  A:{t:-90, hd:-10, pin:{j:'H',x:140,y:G-12.8}, La:{th:37,sh:26,ft:9}, Lb:{th:36,sh:37},
      a:{th:-133,sh:121,ft:150,ua:114,fa:108}, b:{th:180,sh:71,ft:118,ua:114,fa:108}},
-  B:{t:-90, pin:{j:'H',x:140,y:G-8}, La:{th:37,sh:26,ft:9}, Lb:{th:36,sh:37},
+  B:{t:-90, hd:-10, pin:{j:'H',x:140,y:G-12.8}, La:{th:37,sh:26,ft:9}, Lb:{th:36,sh:37},
      a:{th:-136,sh:118,ft:147,ua:116,fa:106}, b:{th:183,sh:74,ft:121,ua:116,fa:106}}},
 hamstretch:{name:'Arrière des cuisses', view:'side', mat:1, hold:1, tip:'Jambe tendue, dos long, descends les mains vers le pied.',
   A:{t:138, pin:{j:'H',x:92,y:G-8}, a:{th:90,sh:90,ft:178,ua:60,fa:62}, b:{th:90,sh:90,ft:178,ua:60,fa:62}},
@@ -968,8 +969,8 @@ hipflexor:{name:'Fléchisseurs de hanche', view:'side', mat:1, hold:1, tip:'Fent
   A:{t:184, pin:{j:'anka',x:170}, a:{th:88,sh:-18,ua:178,fa:180}, b:{th:-6,sh:-90,ft:-90,ua:178,fa:180}},
   B:{t:188, pin:{j:'anka',x:172}, a:{th:87,sh:-19,ua:182,fa:184}, b:{th:-8,sh:-90,ft:-90,ua:182,fa:184}}},
 childpose:{name:'Position de l’enfant', view:'side', mat:1, hold:1, tip:'Fesses vers les talons, bras allongés devant, front vers le tapis.',
-  A:{t:69, hd:21, a:{th:55,sh:-90,ft:-90,ua:83,fa:90}, b:{th:55,sh:-90,ft:-90,ua:83,fa:90}},
-  B:{t:71, hd:19, a:{th:55,sh:-90,ft:-90,ua:84,fa:91}, b:{th:55,sh:-90,ft:-90,ua:84,fa:91}}},
+  A:{t:68, hd:19, pin:{j:'kneea',x:150,y:G-6.5}, a:{th:60,sh:-90,ft:-92,ua:86,fa:86}, b:{th:60,sh:-90,ft:-92,ua:86,fa:86}},
+  B:{t:69.5, hd:17.5, pin:{j:'kneea',x:150,y:G-6.5}, a:{th:60,sh:-90,ft:-92,ua:86,fa:86}, b:{th:60,sh:-90,ft:-92,ua:86,fa:86}}},
 tricepstretch:{name:'Triceps', view:'front', order:'tristretch', hold:1, tip:'Main dans le dos, l’autre main pousse doucement le coude.',
   A:F({a:{ua:172,fa:-20}, b:{ua:163.9,fa:88.3}}),
   B:F({hd:-4, a:{ua:170,fa:-22}, b:{ua:161.9,fa:88.7}})},
@@ -1025,9 +1026,9 @@ const SESSIONS = [
       {ex:'hydrant',dose:'15 par jambe',reps:'15 / jambe'},{ex:'superman',dose:'12 reps',reps:12}]}]},
 ];
 const EXTRAS = [
-  {key:'warm', title:'Échauffement', sub:'5 min · avant chaque séance', color:'--echauffement', meta:'5 min · 5 mouvements', hero:'highknees', items:WARMUP},
-  {key:'fin', title:'Finisher cardio', sub:'5 min · 40 s d’effort, 20 s de récup', color:'--finisher', meta:'5 min · 40 s / 20 s', hero:'jacks', items:FINISHER},
-  {key:'str', title:'Étirements', sub:'10 min · après chaque séance', color:'--etirements', meta:'10 min · 7 positions', hero:'shoulderstretch', items:STRETCH},
+  {key:'warm', title:'Échauffement', sub:'5 min · avant chaque séance', color:'--commun', meta:'5 min · 5 mouvements', hero:'highknees', items:WARMUP},
+  {key:'fin', title:'Finisher cardio', sub:'5 min · 40 s d’effort, 20 s de récup', color:'--commun', meta:'5 min · 40 s / 20 s', hero:'jacks', items:FINISHER},
+  {key:'str', title:'Étirements', sub:'10 min · après chaque séance', color:'--commun', meta:'10 min · 7 positions', hero:'shoulderstretch', items:STRETCH},
 ];
 
 /* =========================================================
@@ -1112,15 +1113,15 @@ function renderTrack(){
   const p = store.get(), nx = nextIdx(), wk = nx<0 ? 3 : Math.floor(nx/3);
   let h='';
   for(let w=0;w<4;w++){
-    h += '<div class="wkg">';
+    h += `<div class="wkg ${w===wk?'cur':''}">`;
     for(let s=0;s<3;s++){
       const i=w*3+s;
-      h += `<button class="nd ${p[i]?'done':''} ${i===nx?'next':''}" style="--c:var(${SESSIONS[s].color})" data-cell="${i}" aria-label="Semaine ${w+1}, séance ${s+1}${p[i]?' : faite':''}"></button>`;
+      h += `<button class="nd ${p[i]?'done':''} ${i===nx?'next':''}" style="--c:var(${SESSIONS[s].color})" data-cell="${i}" aria-label="Semaine ${w+1}, séance ${s+1}${p[i]?' : faite':''}">${p[i]?PICTO.coche:s+1}</button>`;
     }
     h += '</div>';
   }
   document.getElementById('track').innerHTML = h;
-  document.getElementById('hKick').textContent = nx<0 ? 'Programme maison · terminé' : `Programme maison · Semaine ${wk+1}`;
+  document.getElementById('hKick').textContent = nx<0 ? 'Programme terminé' : `Semaine ${wk+1} sur 4`;
   document.getElementById('hCount').textContent = `${p.filter(Boolean).length} / 12`;
 }
 document.getElementById('track').addEventListener('click', e=>{
@@ -1159,13 +1160,8 @@ function renderHome(){
   });
   $('libCount').textContent=Object.keys(EX).length;
 }
-$('resetBtn').onclick=()=>{
-  $('sheetBox').innerHTML=`<div class="confirm"><h2>Remettre la progression à zéro ?</h2><p>Les ${store.get().filter(Boolean).length} séances cochées seront effacées. Le programme repartira de la semaine 1.</p><div class="row"><button class="btn secondary" id="cNo">Annuler</button><button class="btn primary" id="cYes" style="--acc:var(--seance-1)">Remettre à zéro</button></div></div>`;
-  $('sheet').classList.add('on');
-  $('cNo').onclick=()=>$('sheet').classList.remove('on');
-  $('cYes').onclick=()=>{ store.set(Array(12).fill(false)); $('sheet').classList.remove('on'); renderTrack(); renderHome(); };
-};
-$('sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') $('sheet').classList.remove('on'); });
+// remise à zéro directe, sans fenêtre de confirmation (v109)
+$('resetBtn').onclick=()=>{ store.set(Array(12).fill(false)); renderTrack(); renderHome(); };
 
 /* =========================================================
    7. ÉCRAN SÉANCE
@@ -1209,7 +1205,7 @@ function openSession(key){
   const I_TIME=PICTO.chrono;
   const I_GRID=PICTO.bibliotheque;
   const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-  if(key==='all'){ title='Tous les exercices'; ey='Bibliothèque'; color='--echauffement';
+  if(key==='all'){ title='Tous les exercices'; ey='Bibliothèque'; color='--commun';
     sub=[[I_GRID,`${Object.keys(EX).length} exercices`]]; }
   else if(typeof key==='string'){ const x=EXTRAS[+key.slice(1)]; title=x.title; ey='Bloc commun'; color=x.color;
     sub=x.sub.split(' · ').map((t,i)=>[i?'':I_TIME,cap(t)]); }
@@ -1217,7 +1213,8 @@ function openSession(key){
     sub=[[I_LOOP,`${s.rounds} tours`], ...(s.blocks.length>1?[['','Abdos puis bras']]:[]), [I_TIME,'Repos 40 s'], [I_TIME,'1 min entre tours']]; }
   cur.acc=color;
   $('session').style.setProperty('--acc',`var(${color})`);
-  $('sEy').textContent=[ey,...sub.map(([,t])=>t)].join(' · '); $('sTitle').textContent=title;
+  $('sEy').textContent=ey; $('sTitle').textContent=title;
+  $('sPills').innerHTML=sub.map(([,t])=>`<span class="badge">${t}</span>`).join('');
   cur.tabs=sessionTabs(key);
   const def = typeof key==='string' ? 0 : 1;
   $('sGo').style.display = key==='all' ? 'none' : '';
