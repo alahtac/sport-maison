@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=111">
-<link rel="icon" type="image/png" href="icon-192.png?v=111">
+<link rel="apple-touch-icon" href="icon-180.png?v=115">
+<link rel="icon" type="image/png" href="icon-192.png?v=115">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -145,7 +145,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 /* en-tête des séances : bouton retour rond, puis sur-titre + titre, infos en pastilles, Démarrer */
 #session .shead{padding-left:var(--space-3)}
 #session .shead .t{flex:0 1 auto}
-.shead .pills{flex:1;min-width:0;display:flex;gap:var(--space-2);overflow:hidden}
+.shead .pills{flex:1;min-width:0;display:flex;gap:var(--space-2);overflow:hidden;align-self:flex-end;padding-bottom:calc(var(--space-3) + 2px)}   /* pastilles sur la ligne du titre */
 .shead .pills .badge{color:var(--mute);white-space:nowrap}
 .split{flex:1;min-height:0;display:flex;gap:var(--space-6);padding-top:var(--space-4)}
 .col{width:372px;flex:none;display:flex;flex-direction:column;min-height:0}
@@ -169,12 +169,11 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .phase{position:absolute;top:var(--space-4);left:var(--space-4);display:flex;gap:var(--space-2)}
 .phase span{display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);font-size:var(--t-xs);font-weight:700;background:var(--voile-sombre);color:var(--dim);transition:.25s}
 .phase span.on{background:var(--ink);color:var(--bg)}
-.stage .info{flex:none;box-sizing:border-box;height:calc(2 * var(--h-l) + var(--space-4));display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-6);background:var(--bg2);border-top:1px solid var(--line)}
+.stage .info{flex:none;box-sizing:border-box;height:calc(var(--h-l) + var(--h-m) + var(--space-1));display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-6);background:var(--bg2);border-top:1px solid var(--line)}
+.stage .info>div{align-self:flex-start}   /* texte calé en haut : sur-titre et nom toujours au même endroit */
 .stage .info h2{font-size:var(--t-m);line-height:1.15;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .info p{margin:var(--space-1) 0 0;color:var(--mute);font-size:var(--t-s);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.stage .info .use{font-size:var(--t-s);line-height:1.4;font-weight:700;color:var(--mute);margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage .info .use:empty{display:none}
-.dose{flex:none;font-size:var(--t-b);font-weight:800;border:2px solid var(--ink);border-radius:var(--r-pill);padding:var(--space-2) var(--space-4);white-space:nowrap}
+.dose{flex:none;font-size:var(--t-b);font-weight:800;background:var(--ink);color:var(--bg);border:2px solid var(--ink);border-radius:var(--r-pill);padding:var(--space-2) var(--space-4);white-space:nowrap}
 .nav2{display:none}
 /* ---------- LECTEUR (v93 : disposition « Studio » : la silhouette à gauche, l'exercice, le chrono et les commandes à droite) ---------- */
 #player{padding:0;overflow:hidden;display:none}
@@ -270,7 +269,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
         <div class="phase" id="sPhase"><span>Départ</span><span>Arrivée</span></div>
       </div>
       <div class="info">
-        <div style="flex:1;min-width:0"><div class="kicker" id="sView"></div><h2 id="sName"></h2><div class="use" id="sUse"></div><p id="sTip"></p></div>
+        <div style="flex:1;min-width:0"><div class="kicker" id="sView"></div><h2 id="sName"></h2><p id="sTip"></p></div>
         <span class="dose" id="sDose"></span>
         <div class="nav2">
           <button class="btn secondary icon" id="sPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1168,11 +1167,11 @@ $('resetBtn').onclick=()=>{ store.set(Array(12).fill(false)); renderTrack(); ren
    ========================================================= */
 let cur = {key:null, list:[], idx:0, acc:'--seance-1', tabs:[], tab:0};
 const CATS = [
-  {label:'Jambes & fessiers', ex:['squat','sumo','bulgarian','sidelunge','rdl','bridge','bridgedb','hipthrust1','donkey','hydrant','wallsit']},
-  {label:'Abdos & gainage', ex:['plank','sideplank','crunch','bicycle','deadbug','legraise','superman']},
-  {label:'Haut du corps', ex:['curl','triceps','lateral','row','kneepushup','squatpress']},
-  {label:'Cardio', ex:['jacks','highknees','jumpsquat','climbers','buttkicks']},
-  {label:'Mobilité & étirements', ex:['armcircles','rotations','quadstretch','glutestretch','hamstretch','hipflexor','tricepstretch','shoulderstretch','childpose']},
+  {label:'Jambes & fessiers', tab:'Jambes', ex:['squat','sumo','bulgarian','sidelunge','rdl','bridge','bridgedb','hipthrust1','donkey','hydrant','wallsit']},
+  {label:'Abdos & gainage', tab:'Abdos', ex:['plank','sideplank','crunch','bicycle','deadbug','legraise','superman']},
+  {label:'Haut du corps', tab:'Bras', ex:['curl','triceps','lateral','row','kneepushup','squatpress']},
+  {label:'Cardio', tab:'Cardio', ex:['jacks','highknees','jumpsquat','climbers','buttkicks']},
+  {label:'Mobilité & étirements', tab:'Mobilité', ex:['armcircles','rotations','quadstretch','glutestretch','hamstretch','hipflexor','tricepstretch','shoulderstretch','childpose']},
 ];
 function usage(id){
   const out=[];
@@ -1190,7 +1189,7 @@ function libItem(id){
 function sessionTabs(key){
   if(key==='all'){
     const all=Object.keys(EX).sort((a,b)=>EX[a].name.localeCompare(EX[b].name,'fr'));
-    return [{label:`Tous (${all.length})`, items:all.map(libItem)}, ...CATS.map(c=>({label:c.label, items:c.ex.map(libItem)}))];
+    return [{label:`Tous (${all.length})`, tab:'Tous', items:all.map(libItem)}, ...CATS.map(c=>({label:c.label, tab:c.tab, items:c.ex.map(libItem)}))];
   }
   if(typeof key==='string'){ const x=EXTRAS[+key.slice(1)]; return [{label:x.title, items:x.items}]; }
   const s=SESSIONS[key];
@@ -1218,7 +1217,7 @@ function openSession(key){
   cur.tabs=sessionTabs(key);
   const def = typeof key==='string' ? 0 : 1;
   $('sGo').style.display = key==='all' ? 'none' : '';
-  $('sTabs').innerHTML = cur.tabs.length>1 ? cur.tabs.map((t,i)=>`<button class="tab" data-tab="${i}">${t.label.replace(' cardio','').replace(' avec haltères','')}</button>`).join('') : '';
+  $('sTabs').innerHTML = cur.tabs.length>1 ? cur.tabs.map((t,i)=>`<button class="tab" data-tab="${i}">${t.tab||t.label.replace(' cardio','').replace(' avec haltères','')}</button>`).join('') : '';
   $('sTabs').style.display = cur.tabs.length>1?'flex':'none';
   selectTab(def);
   show('session');
@@ -1257,8 +1256,8 @@ function selectEx(j){
   $('sView').textContent = VIEWNAME[e.view] + (e.hold?' · position tenue':'');
   $('sName').textContent=e.name; $('sTip').textContent=e.tip||'';
   const lib = cur.key==='all';
-  $('sDose').textContent=it.dose; $('sDose').style.display = lib?'none':'';
-  $('sUse').textContent = lib ? usage(it.ex).map(x=>x.where+' : '+x.dose).join(' · ') : '';
+  // même bloc partout : dans la bibliothèque, la pilule donne la dose (où l'exercice sert est déjà dans la liste)
+  $('sDose').textContent = lib ? usage(it.ex).map(x=>x.dose).join(' / ') : it.dose;
 }
 $('sPrev').onclick=()=>{ if(cur.idx>0) selectEx(cur.idx-1); else if(cur.tab>0){ selectTab(cur.tab-1); selectEx(cur.list.length-1);} };
 $('sNext').onclick=()=>{ if(cur.idx<cur.list.length-1) selectEx(cur.idx+1); else if(cur.tab<cur.tabs.length-1) selectTab(cur.tab+1); };
