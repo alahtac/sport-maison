@@ -7,10 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#14162B">
-<title>Programme maison</title>
+<title>Douze</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=126">
-<link rel="icon" type="image/png" href="icon-192.png?v=126">
+<link rel="apple-touch-icon" href="icon-180.png?v=135">
+<link rel="icon" type="image/png" href="icon-192.png?v=135">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -74,7 +74,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
   -webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;text-align:inherit}
-.eyebrow{font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .badge{display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);font-size:var(--t-xs);font-weight:700;background:var(--card2);color:var(--ink);white-space:nowrap}
 
@@ -85,10 +84,8 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--acc);color:var(--bg)}
 .btn.secondary{background:var(--card2);color:var(--ink)}
-.btn.outline{border:1px solid var(--line);color:var(--ink)}
 .btn.ghost{color:var(--mute);padding:0 var(--space-3)}
 .btn.icon{width:var(--h-m);padding:0}
-.btn.lg{height:var(--h-l);border-radius:var(--r-pill);font-size:var(--t-m);padding:0 var(--space-8)}
 /* Variables propres à l'app (zones sûres de l'iPad). Les couleurs, tailles, arrondis et
    espacements viennent du design system : design/design-system/tokens.json. */
 :root{
@@ -144,6 +141,12 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .pilx{flex:1;min-width:0;height:var(--h-m);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:0 var(--space-4) 0 var(--space-6);border-radius:var(--r-pill);background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:var(--t-b);white-space:nowrap}
 .pilx span{color:var(--mute);font-weight:600;font-size:var(--t-s)}
 .pilx:active{background:var(--card)}
+
+/* bandeau d'annulation (v128) : 5 secondes pour revenir sur une remise à zéro */
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + var(--space-6));z-index:40;display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-6);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);font-size:var(--t-b);font-weight:700;color:var(--ink);
+  transform:translate(-50%,calc(100% + var(--space-8)));transition:transform .3s ease;pointer-events:none}
+.toast.on{transform:translate(-50%,0);pointer-events:auto}
 /* ---------- SÉANCE / BLOC COMMUN / BIBLIOTHÈQUE (v93 : disposition « Studio ») ---------- */
 #session{flex-direction:column;background:var(--bg)}
 /* en-tête des séances : bouton retour rond, puis sur-titre + titre, infos en pastilles, Démarrer */
@@ -202,7 +205,8 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .segs b{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
 .switch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);font-weight:800;font-size:var(--t-m);padding:var(--space-4) var(--space-6);border-radius:var(--r-l);opacity:0;transition:.3s;pointer-events:none;z-index:4}
 .switch.on{opacity:1}
-.restTag{display:none;position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);z-index:3;justify-content:center;pointer-events:none;line-height:1;
+.restTag{display:none;position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);z-index:3;justify-content:center;pointer-events:none;line-height:.9;   /* top calé par alignRest() sur le chrono (v132) */
+  
   font-size:var(--t-chrono);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:var(--ombre)}
 .restmode .restTag{display:flex}
 .restTag.long{font-size:var(--t-xl);letter-spacing:.02em;text-align:center;padding:0 var(--space-6)}
@@ -211,29 +215,52 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .pside{display:flex;flex-direction:column;gap:var(--space-3);padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) 0;min-width:0}
 .pside>*{flex:none}
 /* hauteurs fixes : rien ne bouge d'un exercice à l'autre, quelle que soit la longueur des textes */
-.pside .kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pside .kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-s);letter-spacing:.06em}   /* lisible de loin (v128) */
 .pside h1{font-size:var(--t-l);letter-spacing:-.02em;line-height:1.08;height:2.16em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pside p{margin:0;color:var(--mute);font-size:var(--t-b);line-height:1.4;height:4.2em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pside p{margin:0;color:var(--mute);font-size:var(--t-m);line-height:1.35;height:5.4em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pbig{margin-top:var(--space-2)}
 .chrono b{display:block;font-size:var(--t-chrono);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:.9}
-.chrono small{display:block;margin-top:var(--space-2);font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.chrono small{display:block;margin-top:var(--space-2);font-size:var(--t-s);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .chrono.reps b{color:var(--acc)}
 .ptime{height:var(--barre);border-radius:var(--r-pill);background:var(--voile-clair-fort);overflow:hidden;flex:none}
 .ptime[hidden]{display:none}
 .ptime b{display:block;height:100%;width:100%;background:var(--acc);border-radius:var(--r-pill);transition:width .25s linear}
 /* ensuite, puis les commandes */
-.pnext{margin-top:auto;border-top:1px solid var(--line);padding-top:var(--space-3);box-sizing:content-box;height:calc(var(--t-xs)*1.4 + var(--t-b)*2.8);overflow:hidden}
+.pnext{margin-top:auto;border-top:1px solid var(--line);padding-top:var(--space-3);box-sizing:content-box;height:calc(var(--t-s)*1.4 + var(--t-m)*4.05);overflow:hidden}
 .pnext svg{display:none}
-.pnext small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;font-size:var(--t-xs);color:var(--mute);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.pnext b{display:block;font-size:var(--t-b);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pnext .badge{display:block;background:none!important;padding:0!important;margin-left:0!important;height:auto;line-height:1.4;color:var(--mute);font-size:var(--t-b)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnext small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;font-size:var(--t-s);color:var(--mute);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.pnext b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:var(--t-m);line-height:1.35;overflow:hidden}
+.pnext .badge{display:block;background:none!important;padding:0!important;margin-left:0!important;height:auto;line-height:1.35;color:var(--mute);font-size:var(--t-m)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctl{display:flex;gap:var(--space-2);flex:none}
 .pctl .main{flex:1}
-.done-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);background:var(--bg);z-index:5;text-align:center;padding:var(--space-8)}
+/* fin de séance (v131) : une seule colonne sur toute la largeur, marges d'écran 32 ; le bilan en grand, la suite et le bouton en bas */
+.done-screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:5;
+  padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-8)) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-8))}
 .done-screen.on{display:flex}
-.done-screen h1{font-size:var(--t-xl)}
-.done-screen p{color:var(--mute);font-size:var(--t-m);margin:0;max-width:520px;line-height:1.5}
-.done-screen svg.burst{width:150px;height:150px}
+.done-screen>*{flex:none}
+.done-screen>.kicker{font-size:var(--t-s);letter-spacing:.06em}
+.dbadge{width:var(--h-m);height:var(--h-m);border-radius:var(--r-pill);display:grid;place-items:center;background:var(--acc);color:var(--bg);margin-bottom:var(--space-6)}
+.dbadge svg{width:var(--t-l);height:var(--t-l)}
+.done-screen h1{font-size:var(--t-xl);letter-spacing:-.03em;line-height:1.1;margin-top:var(--space-2)}
+.done-screen p{margin:var(--space-2) 0 0;color:var(--mute);font-size:var(--t-m)}
+/* trois tuiles de chiffres sur toute la largeur */
+.dstats{display:flex;gap:var(--space-3);margin-top:var(--space-6)}
+.dstats div{flex:1;min-width:0;padding:var(--space-4) var(--space-6);border-radius:var(--r-l);background:var(--bg2);border:1px solid var(--line)}
+.dstats b{display:block;font-size:var(--t-xl);font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dstats b.acc{color:var(--acc)}
+.dstats small{display:block;margin-top:var(--space-1);font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+/* le programme : les 12 séances par semaine de 3, comme la frise de l'accueil, la séance du jour cerclée */
+.dprog{border-top:1px solid var(--line);padding-top:var(--space-4);margin-top:var(--space-6)}
+.dprog small{display:flex;justify-content:space-between;font-size:var(--t-s);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);line-height:1.4}
+.dprog small span:last-child{letter-spacing:0;color:var(--ink)}
+.dtrack{display:flex;gap:var(--space-6);margin-top:var(--space-3)}
+.dtrack .wkg{padding:0;height:auto}
+.dtrack .nd svg{width:var(--t-b);height:var(--t-b)}
+.dtrack .nd.jour{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+/* en bas : la prochaine séance à gauche, le bouton à droite */
+.dfoot{margin-top:auto;display:flex;align-items:flex-end;gap:var(--space-6);border-top:1px solid var(--line);padding-top:var(--space-4)}
+.dfoot .pnext{flex:1;min-width:0;margin:0;border:0;padding:0;height:auto}
+.dfoot .btn{width:320px;flex:none}
 /* ---------- PORTRAIT (v109) : l'app est en paysage seulement ----------
    Safari sur iPad ignore l'orientation du manifeste : en portrait, un écran plein invite à tourner la tablette. */
 .rot{display:none}
@@ -252,7 +279,6 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 <clipPath id="oc_fth" clipPathUnits="userSpaceOnUse"><path d="M400 400 H800 V548 L692 550 Q674 560 666 598 Q600 604 534 598 Q526 560 508 550 L400 548 Z"/></clipPath>
 <clipPath id="oc_sbra" clipPathUnits="userSpaceOnUse"><path d="M1150 317 H1400 V386 H1150 Z"/></clipPath>
 <clipPath id="oc_ssh" clipPathUnits="userSpaceOnUse"><path d="M1150 476 Q1250 486 1400 474 V700 H1150 Z"/></clipPath>
-<clipPath id="oc_sstrap" clipPathUnits="userSpaceOnUse"><path d="M1236 260 H1264 L1262 293 Q1250 297 1238 293 Z"/></clipPath>
 <clipPath id="oc_sth" clipPathUnits="userSpaceOnUse"><path d="M1150 400 H1400 V600 H1266 Q1255 590 1251 562 Q1247 590 1236 600 H1150 Z"/></clipPath>
 </defs></svg>
 
@@ -313,13 +339,19 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
       <button class="btn primary main" id="pMain">Fait</button>
     </div>
   </div>
+  <!-- FIN DE SÉANCE (v131) : une seule colonne sur toute la largeur, le bilan en grand, sans silhouette -->
   <div class="done-screen" id="pDone">
-    <svg class="burst" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="var(--acc)"/><path d="M40 61l14 14 28-30" fill="none" stroke="var(--bg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h1>Séance terminée&nbsp;!</h1>
-    <p id="pDoneTxt"></p>
-    <button class="btn primary lg" id="pDoneBtn">Retour à l’accueil</button>
+    <span class="dbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <div class="kicker" id="dKick"></div>
+    <h1 id="dTitle"></h1>
+    <p>Bien joué. Bois un verre d’eau.</p>
+    <div class="dstats" id="dStats"></div>
+    <div class="dprog"><small><span>Programme</span><span id="dCount"></span></small><div class="dtrack" id="dTrack"></div></div>
+    <div class="dfoot"><div class="pnext" id="dNext"></div><button class="btn primary" id="pDoneBtn">Retour à l’accueil</button></div>
   </div>
 </section>
+
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button class="btn secondary" id="toastBtn">Annuler</button></div>
 
 <div class="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-7A1.5 1.5 0 0 1 4.5 10zM6.5 6.5a8 8 0 0 1 11 0M17.5 3.5v3h-3"/></svg><b>Tourne ta tablette</b><span>L’app s’utilise en paysage.</span></div>
 
@@ -337,10 +369,7 @@ const PICTO = {
   lecture: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 5.6v12.8a1.2 1.2 0 0 0 1.8 1l10.2-6.4a1.2 1.2 0 0 0 0-2L8.6 4.6A1.2 1.2 0 0 0 6.8 5.6z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM14.5 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
   precedent: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5.5v13" fill="none" stroke-width="2.5"/><path d="M19 6.6v10.8a1.2 1.2 0 0 1-1.9 1L10.2 13a1.2 1.2 0 0 1 0-2l6.9-5.4a1.2 1.2 0 0 1 1.9 1z" stroke-width="1"/></svg>',
-  bibliotheque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3A1.5 1.5 0 0 1 5.5 4zM15.5 4h3A1.5 1.5 0 0 1 20 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 14 8.5v-3A1.5 1.5 0 0 1 15.5 4zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3A1.5 1.5 0 0 1 5.5 14zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z"/></svg>',
   remise_a_zero: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4.5H9"/></svg>',
-  tours: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3l3 3-3 3M4.5 11V10a4 4 0 0 1 4-4h11M7.5 21l-3-3 3-3M19.5 13v1a4 4 0 0 1-4 4h-11"/></svg>',
-  chrono: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 10v3.5l2 1.5M9.5 2.5h5"/></svg>',
   tourner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-7A1.5 1.5 0 0 1 4.5 10zM6.5 6.5a8 8 0 0 1 11 0M17.5 3.5v3h-3"/></svg>',
   coche: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
@@ -421,7 +450,6 @@ function ik2(P,T,l1,l2,bend){
   return add(P, Math.atan2(vx,vy)/d2r + bend*a, l1);
 }
 const f1 = n => n.toFixed(1);
-const ln = (a,b,w,c,extra='') => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${extra}/>`;
 const pl = (pts,w,c) => `<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 function dumbbell(h, e, acc, fist=4){
@@ -434,50 +462,6 @@ function dumbbell(h, e, acc, fist=4){
     + `</g>`;
 }
 
-function figureSVG(spec, P, opt={}){
-  const J = fk(P);
-  const acc = opt.acc || 'var(--acc)';
-  const near = opt.ghost ? 'rgba(243,241,234,.13)' : '#F3F1EA';
-  const far  = opt.ghost ? 'rgba(243,241,234,.08)' : (spec.view==='front'||spec.view==='back' ? '#D9D7EA' : '#8C90BC');
-  const skin = near;
-  const lw = 9.5;
-  let s='';
-  const arm = (k,c)=> pl([J['sho'+k],J['elb'+k],J['hand'+k]],lw-1.2,c);
-  const leg = (k,c)=> pl([J['hip'+k],J['knee'+k],J['ank'+k],J['toe'+k]],lw,c);
-  // corps
-  let torso;
-  if(P.w>0.5 || P.sw>0.5){
-    const pts=[J.shob,J.shoa,J.hipa,J.hipb];
-    torso = `<polygon points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${near}" stroke="${near}" stroke-width="11" stroke-linejoin="round"/>`;
-  } else torso = ln(J.H,J.S,17,near);
-  const neck = ln(J.S,J.N,7,near);
-  const head = `<circle cx="${f1(J.head[0])}" cy="${f1(J.head[1])}" r="${P.L.head}" fill="${skin}"/>`;
-  const order = spec.order || (spec.view==='side' ? 'side' : 'front');
-  if(order==='side'){
-    s += arm('b',far) + leg('b',far) + torso + neck + head + leg('a',near) + arm('a',near);
-  } else if(order==='back'){
-    s += head + neck + arm('a',near) + arm('b',far) + torso + leg('b',far) + leg('a',near);
-  } else {
-    s += leg('b',far) + leg('a',near) + torso + neck + head + arm('b',far) + arm('a',near);
-  }
-  // ceinture accent (bassin)
-  if(!opt.ghost){
-    if(P.w>0.5) s += ln(J.hipb,J.hipa,7,acc);
-    else s += `<circle cx="${f1(J.H[0])}" cy="${f1(J.H[1])}" r="5.2" fill="${acc}"/>`;
-  }
-  if(!opt.ghost && spec.db){
-    if(spec.db==='one'){
-      const h=[(J.handa[0]+J.handb[0])/2,(J.handa[1]+J.handb[1])/2], e=[(J.elba[0]+J.elbb[0])/2,(J.elba[1]+J.elbb[1])/2];
-      s+=dumbbell(h,e,acc);
-    } else if(spec.db==='hip'){
-      const h=[J.H[0],J.H[1]-9]; s+=dumbbell(h,[h[0]-1,h[1]+10],acc,0);
-    } else {
-      if(spec.db!=='a') s+=dumbbell(J.handb,J.elbb,acc);
-      s+=dumbbell(J.handa,J.elba,acc);
-    }
-  }
-  return s;
-}
 function propsSVG(spec,acc,vb,sansSol){
   // sol / tapis centrés dans le cadre, toujours à la même place quel que soit l'exercice
   let cx=130, hw=108;
@@ -492,14 +476,8 @@ function propsSVG(spec,acc,vb,sansSol){
   return s;
 }
 
-/* ===== Silhouette féminine (rendu « réaliste stylisé ») ===== */
-const PAL = { near:'#F3F1EA', far:'#8C90BC', farFront:'#D9D7EA' };
-function V(p,a,l){ const d=dir(a); return [p[0]+d[0]*l,p[1]+d[1]*l]; }
-function capsule(p1,p2,r1,r2,c){
-  const ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]), nx=-Math.sin(ang), ny=Math.cos(ang);
-  const P=[[p1[0]+nx*r1,p1[1]+ny*r1],[p2[0]+nx*r2,p2[1]+ny*r2],[p2[0]-nx*r2,p2[1]-ny*r2],[p1[0]-nx*r1,p1[1]-ny*r1]];
-  return `<path d="M${P.map(p=>f1(p[0])+' '+f1(p[1])).join('L')}Z" fill="${c}"/><circle cx="${f1(p1[0])}" cy="${f1(p1[1])}" r="${r1}" fill="${c}"/><circle cx="${f1(p2[0])}" cy="${f1(p2[1])}" r="${r2}" fill="${c}"/>`;
-}
+/* ===== Silhouette : outils de dessin (courbes, baskets, membres galbés, bras) ===== */
+const PAL = { near:'#F3F1EA', far:'#8C90BC' };
 function smooth(pts,closed=true){ // Catmull-Rom -> Bézier
   const n=pts.length; let d=`M${f1(pts[0][0])} ${f1(pts[0][1])}`;
   const g=i=>pts[(i+n)%n];
@@ -510,8 +488,6 @@ function smooth(pts,closed=true){ // Catmull-Rom -> Bézier
   }
   return d+(closed?'Z':'');
 }
-// point du torse : u le long de l'axe bassin→épaules, v vers l'avant (profil) ou latéral (face)
-function TP(J,P,u,v){ const ax=dir(P.t), fw=dir(P.t-90), L=P.L.torso; return [J.H[0]+ax[0]*L*u+fw[0]*v, J.H[1]+ax[1]*L*u+fw[1]*v]; }
 
 // basket de profil : talon arrondi, semelle plate, bout relevé, col montant à la cheville
 function sneaker(an,to,kn,c,far,lf=1,axis=false){
@@ -538,124 +514,9 @@ function sneaker(an,to,kn,c,far,lf=1,axis=false){
 }
 const SHOE_FRONT_D = 'M 0.0 836.0 L -180.0 836.0 C -214.0 836.0 -228.0 826.0 -229.0 806.0 C -230.0 790.0 -228.0 776.0 -222.0 768.0 C -232.0 745.0 -232.0 700.0 -218.0 660.0 C -200.0 605.0 -160.0 560.0 -146.0 500.0 C -136.0 455.0 -142.0 400.0 -138.0 372.0 C -134.0 346.0 -112.0 342.0 -96.0 356.0 C -84.0 366.0 -78.0 356.0 -76.0 330.0 C -74.0 296.0 -56.0 268.0 0.0 266.0 C 56.0 268.0 74.0 296.0 76.0 330.0 C 78.0 356.0 84.0 366.0 96.0 356.0 C 112.0 342.0 134.0 346.0 138.0 372.0 C 142.0 400.0 136.0 455.0 146.0 500.0 C 160.0 560.0 200.0 605.0 218.0 660.0 C 232.0 700.0 232.0 745.0 222.0 768.0 C 228.0 776.0 230.0 790.0 229.0 806.0 C 228.0 826.0 214.0 836.0 180.0 836.0 L 0.0 836.0 Z';
 const SHOE_SIDE_D = 'M30.7 766.3 L34.1 765.7 C36.4 710.2 49.8 716.8 62.2 675.5 L69.2 674.7 C59.8 630.8 59.1 570.7 84.8 530.6 C88.8 528.6 88.9 528.2 92.5 526.1 C97.6 500.9 104.1 472.8 110.2 447.7 C114.4 446.5 111.4 420.6 112.1 413.7 C152.8 402.1 79.4 319.3 174.0 347.4 C257.5 372.3 232.3 477.1 427.0 418.7 C430.8 406.4 442.9 410.5 445.2 403.7 C500.0 390.8 427.0 347.2 473.6 304.8 C514.5 267.5 578.5 336.4 581.1 356.7 C591.8 357.5 629.6 396.0 636.8 406.8 C646.2 407.2 655.3 410.1 657.1 420.6 L655.2 420.7 C658.2 425.8 692.4 431.7 698.1 451.6 L700.0 451.7 L701.1 447.7 C707.6 448.5 713.4 453.8 718.7 457.4 L718.2 463.5 C734.5 470.1 784.1 510.5 785.0 510.7 C788.0 502.9 800.5 518.6 802.8 521.0 L801.3 526.8 C891.2 571.8 1116.7 595.8 1163.1 642.2 C1202.6 642.2 1196.6 737.2 1140.5 770.5 C963.9 875.1 746.1 820.5 562.8 805.6 C480.7 799.0 -15.3 906.9 30.7 766.3 Z';
+
 // membre au contour galbé : profils [u, rayon] de chaque côté de l'axe p1→p2
-function limbShape(p1,p2,n,plus,minus,c){
-  const P=(u,r,sg)=>[p1[0]+(p2[0]-p1[0])*u+n[0]*r*sg, p1[1]+(p2[1]-p1[1])*u+n[1]*r*sg];
-  const pts=[...plus.map(([u,r])=>P(u,r,1)), ...minus.slice().reverse().map(([u,r])=>P(u,r,-1))];
-  return `<path d="${smooth(pts)}" fill="${c}"/>`;
-}
-const PROF = {
-  side:{ thF:[[0,8.6],[0.25,8.3],[0.6,6.7],[0.9,5.2],[1,4.9]], thB:[[0,9.4],[0.22,8.6],[0.55,6.8],[0.88,5.1],[1,4.9]],
-         shF:[[0,4.9],[0.15,4.6],[0.5,3.9],[0.85,3.0],[1,2.9]], shB:[[0,4.9],[0.12,5.7],[0.3,6.6],[0.5,5.7],[0.75,3.8],[1,3.0]] },
-  front:{ thF:[[0,7.4],[0.3,7.1],[0.7,5.6],[1,4.8]], thB:[[0,7.2],[0.25,6.6],[0.7,5.0],[1,4.6]],
-          shF:[[0,4.8],[0.25,5.6],[0.5,5.0],[0.8,3.4],[1,3.0]], shB:[[0,4.6],[0.3,5.3],[0.55,4.6],[0.8,3.3],[1,3.0]] }
-};
-function leg(J,k,c,shoe,side,front){
-  const hip=J['hip'+k], kn=J['knee'+k], an=J['ank'+k], to=J['toe'+k];
-  const nrm=(a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; return [-dy/L, dx/L]; };
-  const dot=(v,a,b)=>v[0]*(b[0]-a[0])+v[1]*(b[1]-a[1]);
-  const pr = front ? PROF.front : PROF.side;
-  let nT=nrm(hip,kn), nS=nrm(kn,an);
-  if(front){ // côté extérieur = loin du centre du bassin
-    if(dot(nT,J.H,hip)<0) nT=[-nT[0],-nT[1]];
-    if(dot(nS,J.H,hip)<0) nS=[-nS[0],-nS[1]];
-  } else {
-    // tibia du côté de la pointe du pied, mollet derrière
-    if(dot(nS,an,to)<0) nS=[-nS[0],-nS[1]];
-    // devant de la cuisse : opposé au pli du genou (sinon côté pointe)
-    const side_=dot(nT,hip,an);
-    if(Math.abs(side_)>6){ if(side_>0) nT=[-nT[0],-nT[1]]; } else if(dot(nT,an,to)<0) nT=[-nT[0],-nT[1]];
-  }
-  return limbShape(hip,kn,nT,pr.thF,pr.thB,c)
-       + `<circle cx="${f1(kn[0])}" cy="${f1(kn[1])}" r="4.85" fill="${c}"/>`
-       + limbShape(kn,an,nS,pr.shF,pr.shB,c)
-       + sneaker(an,to,kn,shoe,shoe!==PAL.near);
-}
-function arm(J,k,c){
-  const sh=J['sho'+k], el=J['elb'+k], ha=J['hand'+k];
-  const wr=[el[0]+(ha[0]-el[0])*.86, el[1]+(ha[1]-el[1])*.86];
-  return capsule(sh,el,4.3,3.3,c)+capsule(el,wr,3.4,2.4,c)+`<circle cx="${f1(ha[0])}" cy="${f1(ha[1])}" r="3.1" fill="${c}"/>`;
-}
-function torsoSide(J,P,acc){
-  // profil : dos (v<0) et ventre (v>0)
-  // côté dos (v<0) : fessier arrondi, cambrure douce ; côté ventre (v>0) : poitrine
-  const prof=[[-0.12,1],[-0.12,-5],[-0.07,-10],[0.0,-12.6],[0.08,-13.2],[0.16,-12.2],[0.25,-9.4],[0.36,-7.2],[0.48,-6.8],
-              [0.66,-7.8],[0.84,-8],[0.98,-6.4],[1.05,-2.5],[1.05,3.5],[0.94,8.4],[0.82,11],[0.72,10.4],[0.63,7.6],
-              [0.5,6.3],[0.32,7],[0.14,7.8],[0.0,7]];
-  return `<path d="${smooth(prof.map(([u,v])=>TP(J,P,u,v)))}" fill="${PAL.near}"/>`;
-}
-function torsoFront(J,P,acc){
-  const sw=P.sw, w=P.w;
-  const half=[[1.06,3.2],[1.01,6.5],[0.97,sw-2],[0.92,sw+0.4],[0.84,sw+0.3],[0.74,sw-2.4],[0.62,sw-3.8],[0.46,sw*.55+1],[0.26,w+3.6],[0.1,w+5.6],[-0.04,w+6.1],[-0.13,w+5],[-0.19,w+1],[-0.21,0.6]];
-  const R=half.map(([u,v])=>TP(J,P,u,v)), Lp=half.slice().reverse().map(([u,v])=>TP(J,P,u,-v));
-  const lowH=[[0.4,sw*.55+1.2],[0.22,w+3.2],[0.04,w+4.4],[-0.1,w+1]];
-  const lowR=lowH.map(([u,v])=>TP(J,P,u,v)), lowL=lowH.slice().reverse().map(([u,v])=>TP(J,P,u,-v));
-  const neckL=TP(J,P,1.06,-4), neckR=TP(J,P,1.06,4);
-  return `<path d="${smooth([neckL,...R,...Lp])}" fill="${PAL.near}"/>`;
-}
-function torsoBack(J,P){
-  // vue de derrière à quatre pattes : bassin arrondi (fessiers) au premier plan, dos en fuite
-  const w=P.w, sw=P.sw;
-  const half=[[1.0,sw-2],[0.55,sw*.75],[0.15,w+9],[-0.3,w+12],[-0.75,w+10],[-1.1,w+4],[-1.2,0.01]];
-  const R_=half.map(([u,v])=>TP(J,P,u,v)), L_=half.slice().reverse().map(([u,v])=>TP(J,P,u,-v));
-  const c1=TP(J,P,-0.35,0), c2=TP(J,P,-1.15,0);
-  return `<path d="${smooth([...R_,...L_.slice(1)])}" fill="${PAL.near}"/>`;
-}
-function head(J,P,view){
-  const h=J.head, r=P.L.head, up=dir(P.t+P.hd), fw=dir(P.t+P.hd-90), C=PAL.near;
-  let s='';
-  if(view==='side'){
-    // queue de cheval haute : attache sur le haut-arrière du crâne, part vers l'arrière puis retombe
-    const at=[h[0]+up[0]*r*.62-fw[0]*r*.62, h[1]+up[1]*r*.62-fw[1]*r*.62];
-    const c1=[at[0]-fw[0]*9+up[0]*2, at[1]-fw[1]*9+up[1]*2];
-    // forme fixe dans le repère de la tête (ne dépend pas de la gravité)
-    const end=[c1[0]-fw[0]*3-up[0]*15, c1[1]-fw[1]*3-up[1]*15];
-    const N=10; let pts=[];
-    for(let i=0;i<=N;i++){ const t=i/N, a=(1-t)*(1-t), b=2*(1-t)*t, c=t*t;
-      pts.push([a*at[0]+b*c1[0]+c*end[0], a*at[1]+b*c1[1]+c*end[1]]); }
-    for(let i=0;i<N;i++){ const r1=4.6-3.4*(i/N), r2=4.6-3.4*((i+1)/N); s+=capsule(pts[i],pts[i+1],r1,r2,C); }
-    // élastique : petite encoche
-    s+=`<circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="4.4" fill="${C}"/>`;
-    s+=`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${r}" fill="${C}"/>`;
-  } else {
-    const b=[h[0]+up[0]*r*1.02,h[1]+up[1]*r*1.02];
-    s+=`<circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${r*.5}" fill="${C}"/>`;
-    s+=`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${r}" fill="${C}"/>`;
-  }
-  return s;
-}
-function figureFem(spec,P,opt={}){
-  const J=fk(P), acc=opt.acc||'var(--acc)';
-  if(opt.ghost){ // fantôme : silhouette simplifiée
-    const g='#F3F1EA';
-    return '<g opacity=".11">'+['b','a'].map(k=>capsule(J['hip'+k],J['knee'+k],7,5,g)+capsule(J['knee'+k],J['ank'+k],5,3,g)+capsule(J['sho'+k],J['elb'+k],4.5,3.4,g)+capsule(J['elb'+k],J['hand'+k],3.4,2.6,g)).join('')
-      + capsule(J.H,J.S,10,8,g)+`<circle cx="${f1(J.head[0])}" cy="${f1(J.head[1])}" r="${P.L.head}" fill="${g}"/></g>`;
-  }
-  const view=spec.view, front=(view!=='side');
-  const N=PAL.near, F=front?PAL.near:PAL.far;
-  const neck=capsule(J.S,J.N,3.6,3.3,N);
-  let s='';
-  const T = view==='back' ? torsoBack(J,P) : front ? torsoFront(J,P,acc) : torsoSide(J,P,acc);
-  const order=spec.order||(front?'front':'side');
-  if(order==='side')      s+=arm(J,'b',F)+leg(J,'b',F,F,0,0)+neck+T+head(J,P,'side')+leg(J,'a',N,N,1,0)+arm(J,'a',N);
-  else if(order==='back') s+=arm(J,'a',PAL.far)+arm(J,'b',PAL.far)+head(J,P,'back')+neck+leg(J,'b',N,N,1,1)+leg(J,'a',N,N,1,1)+T;
-  else                    s+=leg(J,'b',N,N,1,1)+leg(J,'a',N,N,1,1)+neck+T+head(J,P,'front')+arm(J,'b',F)+arm(J,'a',N);
-  if(spec.db){
-    if(spec.db==='one'){ const h=[(J.handa[0]+J.handb[0])/2,(J.handa[1]+J.handb[1])/2], e=[(J.elba[0]+J.elbb[0])/2,(J.elba[1]+J.elbb[1])/2]; s+=dumbbell(h,e,acc); }
-    else if(spec.db==='hip'){ const h=[J.H[0],J.H[1]-10]; s+=dumbbell(h,[h[0]-1,h[1]+10],acc,0); }
-    else { if(spec.db!=='a') s+=dumbbell(J.handb,J.elbb,acc); s+=dumbbell(J.handa,J.elba,acc); }
-  }
-  return s;
-}
-
-
-/* ===== Silhouette réaliste tonique (version retenue) ===== */
-/* ===== Silhouette réaliste (même style monochrome, contours anatomiques) ===== */
-const REAL = {
-  base:{ k:1, sh:0, bust:1, glute:1, limb:1 },
-  tonic:{ k:1, sh:1.6, bust:0.85, glute:1.05, limb:1.1 },
-};
-let RV = { k:1, sh:0.6, bust:1, glute:1, limb:1, hand:1.45 };
+const RV = { limb:1, hand:1.45 };
 const nrmv=(a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; return [-dy/L, dx/L]; };
 const scl=(prof,f)=>prof.map(([u,r])=>[u,r*f]);
 function limbR(p1,p2,n,plus,minus,c){
@@ -672,47 +533,6 @@ function limbR(p1,p2,n,plus,minus,c){
 function shapeLocal(o,ax,nv,pts,c){ // pts en (u le long de ax, v le long de nv)
   return `<path d="${smooth(pts.map(([u,v])=>[o[0]+ax[0]*u+nv[0]*v, o[1]+ax[1]*u+nv[1]*v]))}" fill="${c}"/>`;
 }
-/* --- tête --- */
-function rHead(J,P,view){
-  const h=J.head, up=dir(P.t+P.hd), fw=dir(P.t+P.hd-90), C=PAL.near;
-  const Q=(b,a)=>[h[0]+fw[0]*b+up[0]*a, h[1]+fw[1]*b+up[1]*a];
-  let s='';
-  if(view==='side'){
-    // queue de cheval (forme inchangée)
-    const at=Q(-6.2,6.4), c1=[at[0]-fw[0]*9+up[0]*2, at[1]-fw[1]*9+up[1]*2], end=[c1[0]-fw[0]*3-up[0]*15, c1[1]-fw[1]*3-up[1]*15];
-    const N=10; let pts=[];
-    for(let i=0;i<=N;i++){ const t=i/N,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t; pts.push([a*at[0]+b*c1[0]+c*end[0], a*at[1]+b*c1[1]+c*end[1]]); }
-    for(let i=0;i<N;i++) s+=capsule(pts[i],pts[i+1],4.4-3.2*(i/N),4.4-3.2*((i+1)/N),C);
-    s+=`<circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="4.2" fill="${C}"/>`;
-    // crâne + profil du visage : front, nez, lèvres, menton, mâchoire
-    const prof=[[-9.4,0.6],[-8.8,5],[-5.6,9],[-0.6,10.6],[4.6,9.4],[7.8,6],[8.9,2.4],[8.5,0.6],[10.6,-2.4],[8.9,-3.3],[9.3,-4.5],[8.6,-5.2],[8.9,-6.3],[7.9,-7.7],[5.8,-8.9],[2.6,-8.3],[-0.8,-5.8],[-5.6,-4.6],[-8.6,-2.4]];
-    s+=`<path d="${smooth(prof.map(([b,a])=>Q(b,a)))}" fill="${C}"/>`;
-  } else {
-    const bun=Q(0,11.2); s+=`<circle cx="${f1(bun[0])}" cy="${f1(bun[1])}" r="4.8" fill="${C}"/>`;
-    const face=[[0,10.6],[5.4,9],[7.6,4.6],[7.8,0.4],[7,-3.8],[5.2,-7.2],[2.6,-9.2],[0,-9.8],[-2.6,-9.2],[-5.2,-7.2],[-7,-3.8],[-7.8,0.4],[-7.6,4.6],[-5.4,9]];
-    s+=`<path d="${smooth(face.map(([b,a])=>Q(b,a)))}" fill="${C}"/>`;
-  }
-  return s;
-}
-/* --- cou --- */
-function rNeck(J,P,view,C){
-  const up=dir(P.t+P.hd), fw=dir(P.t+P.hd-90), h=J.head;
-  const top = view==='side' ? [h[0]-up[0]*6.5-fw[0]*1.6, h[1]-up[1]*6.5-fw[1]*1.6] : [h[0]-up[0]*6, h[1]-up[1]*6];
-  return capsule(J.S, top, view==='side'?4.1:3.9, 3.4, C);
-}
-/* --- buste --- */
-function rTorsoSide(J,P){
-  const g=RV.glute, b=RV.bust;
-  const back=[[-0.17,-1.2],[-0.15,-6.4*g],[-0.1,-10.4*g],[-0.03,-12.6*g],[0.07,-12.4*g],[0.16,-10.6*g],[0.25,-7.8],[0.34,-6.4],[0.46,-6.5],[0.6,-7.3],[0.74,-8.5],[0.88,-8.6],[0.98,-7.4],[1.06,-4.6]];
-  const front=[[1.07,3.4],[1.0,5.6],[0.91,7.4],[0.83,9.6*b],[0.77,11*b],[0.71,10.4*b],[0.66,8.4],[0.6,7.1],[0.5,6.2],[0.4,5.7],[0.28,6.2],[0.16,6.8],[0.04,6.6],[-0.08,5.2],[-0.14,3.4]];
-  return `<path d="${smooth([...back,...front].map(([u,v])=>TP(J,P,u,v)))}" fill="${PAL.near}"/>`;
-}
-function rTorsoFront(J,P){
-  const ds=P.sw-16.8, dw=P.w-9.2;
-  const half=[[1.34,3.9],[1.26,4.4],[1.19,5.8],[1.16,9.4],[1.13,13.6],[1.11,16.4],[1.07,18.2+ds],[1.0,18.9+ds],[0.92,18.4+ds],[0.83,15.2+ds],[0.75,12.2+ds*.5],[0.67,11.5],[0.59,11.1],[0.5,10.8],[0.4,11.4],[0.3,12.7+dw*.5],[0.2,14.2+dw],[0.1,15.4+dw],[0.0,16.2+dw],[-0.08,16.5+dw],[-0.14,15.6+dw],[-0.19,11.6+dw],[-0.205,5.6],[-0.19,2.2],[-0.18,0.4]];
-  const R=half.map(([u,v])=>TP(J,P,u,v)), Lp=half.slice().reverse().map(([u,v])=>TP(J,P,u,-v));
-  return `<path d="${smooth([...R,...Lp])}" fill="${PAL.near}"/>`;
-}
 /* --- bras + main --- */
 function rArm(J,k,c){
   const sh=J['sho'+k], el=J['elb'+k], ha=J['hand'+k], f=RV.limb;
@@ -724,26 +544,6 @@ function rArm(J,k,c){
   const ax=[(ha[0]-el[0]),(ha[1]-el[1])], L=Math.hypot(ax[0],ax[1])||1, u=[ax[0]/L,ax[1]/L], n=[-u[1],u[0]];
   const hand=[[0,1.9],[1.8,2.6],[4.6,2.9],[7.2,2.5],[8.6,1.2],[8.8,-0.4],[7.6,-2],[5,-2.5],[3.4,-3.6],[1.6,-3.2],[0,-1.9]].map(([x,y])=>[x*(RV.hand||1),y*1.1]);
   return limbR(sh,el,nU,upA,upB,c)+limbR(el,wr,nF,foA,foB,c)+shapeLocal(wr,u,n,hand,c);
-}
-/* --- jambes --- */
-const RPROF={
-  side:{ thF:[[0,8.4],[0.15,8.7],[0.4,8],[0.7,6.4],[0.9,5.2],[1.08,4.9]], thB:[[0,9.6],[0.12,9.2],[0.4,7.4],[0.75,5.6],[0.92,5],[1.08,4.8]],
-         shF:[[-0.08,5.2],[0.04,4.9],[0.12,4.4],[0.4,3.8],[0.8,2.9],[0.95,2.8],[1,2.9]], shB:[[-0.08,4.9],[0.06,5.5],[0.2,6.5],[0.34,6.3],[0.55,4.7],[0.75,3.1],[0.9,2.5],[1,2.7]] },
-  front:{ thF:[[0,7.5],[0.2,7.3],[0.43,6.7],[0.65,5.5],[0.88,5.1],[1.08,5.4]], thB:[[0,4.3],[0.14,6.8],[0.43,6.7],[0.65,5.5],[0.88,5],[1.08,5.3]],
-          shF:[[-0.08,5.4],[0.1,5.8],[0.22,5.4],[0.34,4.8],[0.45,4.1],[0.57,3.5],[0.68,2.9],[0.8,2.4],[0.9,2.5],[1,2.7]], shB:[[-0.08,5.3],[0.1,5.5],[0.22,5.1],[0.34,4.6],[0.45,4],[0.57,3.4],[0.68,2.8],[0.8,2.4],[0.9,2.5],[1,2.7]] }
-};
-function rLeg(J,k,c,shoe,side,front){
-  const hip=J['hip'+k], kn=J['knee'+k], an=J['ank'+k], to=J['toe'+k], f=RV.limb;
-  const dot=(v,a,b)=>v[0]*(b[0]-a[0])+v[1]*(b[1]-a[1]);
-  const pr=front?RPROF.front:RPROF.side;
-  let nT=nrmv(hip,kn), nS=nrmv(kn,an);
-  if(front){ if(dot(nT,J.H,hip)<0) nT=[-nT[0],-nT[1]]; if(dot(nS,J.H,hip)<0) nS=[-nS[0],-nS[1]]; }
-  else {
-    if(dot(nS,an,to)<0) nS=[-nS[0],-nS[1]];
-    const sd=dot(nT,hip,an);
-    if(Math.abs(sd)>6){ if(sd>0) nT=[-nT[0],-nT[1]]; } else if(dot(nT,an,to)<0) nT=[-nT[0],-nT[1]];
-  }
-  return limbR(hip,kn,nT,scl(pr.thF,f),scl(pr.thB,f),c)+limbR(kn,an,nS,scl(pr.shF,f),scl(pr.shB,f),c)+sneaker(an,to,kn,shoe,shoe!==PAL.near,front?.5:1);
 }
 /* --- assemblage --- */
 const PIECES={"thb":{"d":"M524.2 739.5 C526.2 727.3 528.1 715 526.6 701 C521.3 654.3 510.8 613.1 515.3 565.1 C516.6 551.4 519 539.7 522 528 C524.4 518.6 534 496.9 552.8 496.9 C571.7 497 582.4 510.9 587.5 526.4 C590.3 535 592.1 545.2 594.4 556 C596.3 564.9 598 574.5 597.8 585.1 C597.6 595.8 589.7 624.7 587.5 643.7 C586.4 653.5 583.6 667.8 581.3 677.4 C579.2 686.4 578.5 705.4 578.4 715.1 C578.3 723.4 578.8 732.4 579.2 741.6 C579.2 741.6 575.3 761.1 550.2 760.4 C525 759.7 524.2 739.5 524.2 739.5 Z","A":[556,526.5],"u":[-0.01904,0.99982],"L":210.04},"shb":{"d":"M537.2 932.7 C539.3 912.5 534.1 887 531.5 870.2 C526.3 837 520.2 802.6 520.8 768.8 C521 758.1 521.9 751 524.4 738.3 C526.9 725.5 539.7 713.6 554 715.3 C568.4 717 578.3 729 579.1 739.2 C579.8 749.5 580.6 776.5 576.2 792.4 C575.1 796.3 573.4 807.8 573 812.1 C572.2 821.1 568.8 831.6 568.1 840.6 C566.9 855.1 564.6 872.2 562.8 886.8 C560.9 901.9 561.3 919.5 564 934.3 C564 934.3 562.1 943.5 550.2 943.6 C538.2 943.7 537.2 932.7 537.2 932.7 Z","A":[552,736.5],"u":[-0.00513,0.99999],"L":195.0},"tha":{"d":"M675.8 739.5 C673.8 727.3 671.9 715 673.4 701 C678.6 654.3 689.1 613.1 684.6 565.2 C683.3 551.5 680.9 539.8 677.9 528.1 C675.5 518.7 665.9 497 647.1 497 C628.2 497.1 617.5 511 612.4 526.5 C609.6 535.1 607.8 545.3 605.5 556.1 C603.6 565 601.9 574.6 602.1 585.2 C602.3 595.9 610.2 624.8 612.4 643.7 C613.5 653.5 616.4 667.8 618.7 677.4 C620.8 686.4 621.5 705.4 621.6 715.1 C621.7 723.4 621.2 732.4 620.8 741.6 C620.8 741.6 624.7 761.1 649.8 760.4 C674.9 759.7 675.8 739.5 675.8 739.5 Z","A":[644,526.5],"u":[0.01904,0.99982],"L":210.04},"sha":{"d":"M662.7 932.7 C660.6 912.5 665.8 887 668.4 870.2 C673.6 837 679.7 802.6 679.1 768.8 C678.9 758.1 678 751 675.5 738.3 C673 725.5 660.2 713.6 645.8 715.3 C631.5 717 621.6 729 620.8 739.2 C620.1 749.5 619.2 776.5 623.7 792.4 C624.8 796.3 626.4 807.8 626.9 812.1 C627.7 821.1 631.1 831.6 631.8 840.6 C633 855.1 635.3 872.2 637.1 886.8 C639 901.9 638.6 919.5 635.9 934.3 C635.9 934.3 637.8 943.5 649.7 943.6 C661.7 943.7 662.7 932.7 662.7 932.7 Z","A":[648,736.5],"u":[0.00513,0.99999],"L":195.0},"torso":{"d":"M599.9 223.4 C599.9 223.4 608.7 223.4 613.9 224.4 C619 225.4 623.7 227.8 623.1 233.3 C622.6 238.8 622.1 241.8 621.4 246.8 C621 249.2 621.2 251.8 622 254.8 C624.8 264.6 631 271.4 639.5 275.1 C646.3 278.1 660.2 279.6 667.5 280.9 C680 282.9 686.6 287.9 686.3 299.1 C686.1 310.4 670.2 345.9 662.7 379.2 C658.2 399.4 656.4 416.4 656.1 422.4 C654.3 451.9 662 467.6 669.7 494.6 C674.4 511.1 679.5 525 679.2 542.1 C678.8 559.1 669 566 659.2 570.8 C649.4 575.5 624 576.5 599.9 576.5 C575.9 576.5 550.5 575.5 540.7 570.8 C530.9 566 521.1 559.1 520.7 542.1 C520.4 525 525.5 511.1 530.2 494.6 C537.9 467.6 545.6 451.9 543.8 422.4 C543.5 416.4 541.7 399.4 537.2 379.2 C529.7 345.9 513.8 310.4 513.5 299.1 C513.3 287.9 519.9 282.9 532.4 280.9 C539.7 279.6 553.6 278.1 560.4 275.1 C568.9 271.4 575.1 264.6 577.9 254.8 C578.7 251.8 578.8 249.2 578.5 246.8 C577.7 241.8 577.3 238.8 576.7 233.3 C576.2 227.8 580.9 225.4 586 224.4 C591.2 223.4 599.9 223.4 599.9 223.4 Z","A":[600,526.5],"u":[0.0,-1.0],"L":225.0},"head":{"d":"M592.2 134.7 C594.9 133.3 598.3 133.1 602.7 133.4 C603.5 133.6 604.3 133.8 605.1 133.8 C605.6 133.6 606.1 133.4 606.8 133.6 C608.9 133.8 609.9 133.9 611.5 135.8 C612.4 136.9 613.9 139.1 614.3 140.6 C614.5 141.2 616.1 142.2 615.3 142.9 C615.1 143.2 614.6 143.1 614 142.9 C614 143.1 614 143.2 614 143.3 C614.3 144.2 614.5 144.9 614.7 145.7 C615.1 146.8 615.6 147.7 616.5 148.2 C619.7 150.6 622 150.2 625.5 153.9 C632 160.9 632.5 163.3 634.9 172.4 C636.4 177.9 635 185.2 635 190.8 C636.6 192.4 637.2 194.4 637.3 196.7 C638.1 197.1 639 197.9 639.3 201.2 C639.4 202.1 638.9 204.9 638.2 208.1 C640.7 209.7 644.2 211.7 645.2 214.2 C645.5 215.1 645.5 215.6 646 216.8 C646.3 217.2 646.2 218.6 645.3 218.2 C645 217.8 644.7 217.6 644.1 217.3 C643.5 219.1 644.8 222.1 643.5 223.7 C642.9 223.2 642.1 218.8 640.8 217.7 C639.9 216.9 638.9 215.8 637.7 215.9 C634.8 216.1 638.4 219.4 638.8 220.3 C640.1 222.9 639.4 224.8 637.9 227.2 C637.1 228.4 635.4 229.8 634.9 230.8 C633.9 232.6 637.4 235.9 635.2 239.1 C633.7 241.2 633 242.1 630.4 242.8 C628.9 243.1 626.2 243.4 624.8 243.2 C624.3 242.9 623.4 243.3 622.8 243.4 L622.8 243.4 C618.3 247.2 608.5 253.1 599.9 253.2 C589.3 253.2 576.7 244.2 572.1 236.9 C568.2 230.9 568.6 228.4 567.1 221.6 C565.7 215.2 565.1 219.4 563.3 216.4 C562.9 215.7 560.3 201.2 560.4 199.7 C560.6 194.6 564.9 199.2 564.3 191.9 C563.7 183.7 563.8 177.7 565.4 169.6 C567.2 160.8 575.1 154.7 575.7 152.6 C576.8 152.2 577.6 151.2 578.7 150.8 C578.9 149.9 582.5 148.8 584.2 147.2 C584 147.2 583.9 147.2 583.9 147.2 C585.1 145.9 583.3 140.2 585.3 136.9 C585.7 136.2 586.1 136.1 586.7 135.1 C586.9 134.6 587.8 133.9 588 134.8 C587.9 135.3 587.8 135.8 587.9 136.3 C589.4 136.1 590.9 133.4 592.5 133.8 C592.5 133.9 592.4 134.2 592.2 134.7 Z","A":[600,242.5],"u":[0.0,-1.0],"L":52.5},"uab":{"d":"M492.3 435.4 C494.2 424.2 494.4 423.9 495 417.6 C498.8 377.9 492.1 331.2 505.5 293.9 C508.1 286.9 517.4 283.4 521.8 282.7 C533.5 280.8 537.2 286.4 539.6 297.1 C542.1 307.7 539.8 316.8 539.3 323.9 C538.8 329.9 535.3 367.7 534.3 378.7 C534.3 378.8 534.1 380.8 533.7 384.7 C533.1 390.7 531.7 405.1 530.3 420.7 C529.7 426.7 529.6 428.6 528.2 442.6 C526.8 456.6 513.3 457.4 505.9 455.5 C498.6 453.5 490.4 446.6 492.3 435.4 Z","A":[521,301.5],"u":[-0.07414,0.99725],"L":134.87},"fab":{"d":"M477.5 550.8 C479.4 542.2 479.2 543.2 479.6 540.6 C481.3 528.8 481.5 516.7 483 504.9 C485.7 485.3 486.1 466.8 490.1 447.1 C490.4 445.1 491.6 439.2 492.1 436.6 C494.1 425.7 500.8 418.6 512.8 420.3 C524.8 422 529.8 425.6 528.5 440.4 C527.3 455.1 525.5 472.9 525.3 475 C524.5 490.7 509.9 516.7 506 533.8 C504.4 540.4 502.2 546.8 501.7 553.1 C501.3 559.6 499.1 567.6 488.7 567.3 C478.2 567 475.7 559.6 477.5 550.8 Z","A":[511,436],"u":[-0.17636,0.98433],"L":121.91},"uaa":{"d":"M707.6 435.4 C705.7 424.1 705.5 423.8 704.9 417.5 C701.1 377.9 707.8 331.2 694.4 293.8 C691.8 286.8 682.5 283.4 678.1 282.7 C666.4 280.8 662.7 286.4 660.3 297 C657.8 307.6 660.1 316.7 660.6 323.8 C661.1 329.8 664.5 367.7 665.6 378.7 C665.6 378.8 665.8 380.8 666.2 384.7 C666.8 390.7 668.2 405 669.6 420.6 C670.2 426.6 670.3 428.5 671.7 442.6 C673.1 456.6 686.6 457.4 693.9 455.5 C701.3 453.5 709.5 446.6 707.6 435.4 Z","A":[679,301.5],"u":[0.07414,0.99725],"L":134.87},"faa":{"d":"M722.3 550.8 C720.6 542.1 720.8 543.2 720.4 540.6 C718.6 528.8 718.5 516.6 716.9 504.8 C714.3 485.2 713.8 466.7 709.9 447 C709.5 445.1 708.3 439.2 707.8 436.6 C705.9 425.7 699.2 418.6 687.2 420.3 C675.2 421.9 670.2 425.6 671.4 440.3 C672.7 455.1 674.4 472.8 674.6 475 C675.5 490.7 690.1 516.7 693.9 533.7 C695.4 540.3 697.8 546.7 698.3 553.1 C698.6 559.6 700.8 567.6 711.2 567.3 C721.7 567 724.2 559.6 722.3 550.8 Z","A":[689,436],"u":[0.17636,0.98433],"L":121.91},"handa":{"d":"M698.9 563.5 C698.9 559.3 699.1 564 698.5 556.2 C698 548.3 702.1 543.6 710.4 543 C718.8 542.4 721.6 549.9 723.7 556.3 C725.7 562.6 728.9 569.9 730.5 576.2 C730.9 577.9 732 583 731.2 584.4 C730.3 586.4 731 586.9 730.4 588.3 C729.7 590.1 727.4 593.3 725.2 592.7 C724.6 597.1 721.1 598.1 719.8 597.8 C718.5 597.5 718.2 596.8 717.6 596.8 C717.4 597.6 716.4 598.6 716.2 598.8 C716 598.9 715.1 599.7 713.6 599.6 C712.3 599.6 710.9 598 710.4 598 C710.1 600.7 708.4 602.2 705.9 601.8 C704.3 601.6 702.4 598.7 702.4 598.7 L702.4 598.7 C702.4 598.7 701.3 599.5 701.1 599.5 C700.3 599.8 699 598 698.6 597.4 C696.4 594.6 691.3 594.1 691.3 590.4 C691.3 589.4 692.4 580.9 693.3 578.3 C694.2 575.7 696.1 573.7 696.9 572.7 C699 570 698.9 567.7 698.9 563.5 Z M698.9 588.9 L698.9 589.5 C699.4 589.9 699.9 590 700.2 590.6 L700.8 590.6 C701.1 589.5 699.9 588.1 698.9 588.9 Z","A":[689,436],"u":[0.17636,0.98433],"L":121.91},"handb":{"d":"M501.4 563.5 C501.4 559.3 501.2 564 501.8 556.2 C502.3 548.3 498.2 543.6 489.9 543 C481.6 542.4 478.7 549.9 476.7 556.3 C474.6 562.6 471.4 569.9 469.8 576.2 C469.4 577.9 468.3 583 469.1 584.4 C470.1 586.4 469.3 586.9 469.9 588.3 C470.6 590.1 472.9 593.3 475.1 592.7 C475.7 597.1 479.2 598.1 480.5 597.8 C481.8 597.5 482.1 596.8 482.7 596.8 C482.9 597.6 483.9 598.6 484.1 598.8 C484.4 598.9 485.2 599.7 486.7 599.6 C488.1 599.6 489.4 598 489.9 598 C490.2 600.7 491.9 602.2 494.4 601.8 C496 601.6 497.9 598.7 497.9 598.7 L497.9 598.7 C497.9 598.7 499 599.5 499.2 599.5 C500.1 599.8 501.3 598 501.8 597.4 C503.9 594.6 509 594.1 509 590.4 C509 589.4 507.9 580.9 507 578.3 C506.1 575.7 504.2 573.7 503.4 572.7 C501.3 570 501.4 567.7 501.4 563.5 Z M501.4 588.9 L501.4 589.5 C500.9 589.9 500.4 590 500.1 590.6 L499.5 590.6 C499.2 589.5 500.4 588.1 501.4 588.9 Z","A":[511,436],"u":[-0.17636,0.98433],"L":121.91},"s_th":{"d":"M1292 526.5 C1294 536.5 1294 544 1293.5 558 C1293 572 1292 591.5 1290 610.5 C1288 630 1284.5 656 1282 673.5 C1279.5 691 1278.5 702.5 1276 715.5 C1273.5 728.5 1272.5 745 1268.5 752.5 C1264 760 1256 760.5 1250 760.5 C1232.4 760.5 1224.5 745.4 1225 737.7 C1225.5 728.3 1225.7 725.1 1225 719.5 C1223.5 708.5 1224 702 1222 684 C1220 666 1214.5 632.5 1211.5 610.5 C1209.1 589.3 1204 567.5 1202 553.5 C1200 539.5 1199.5 535.5 1202 526.5 C1204.5 517.5 1209.5 505.5 1217.5 498.5 C1225.5 491.5 1239 484 1250 484 C1261 484 1275.5 491.5 1282.5 498.5 C1289.5 505.5 1290 516.5 1292 526.5 Z","A":[1250,526.5],"u":[0.0,1.0],"L":210.0},"s_neck":{"d":"M1271.1 303 C1271.3 293.7 1268.5 284.5 1267.1 276.5 C1265.7 268.5 1261.6 260.7 1263 248.2 C1264.3 235.8 1265.9 227.6 1258.4 220 C1251 212.3 1232.4 213.1 1227.4 220.8 C1222.4 228.6 1223.2 237.1 1224.5 244.1 C1225.7 251.2 1227.5 269.6 1227.4 278.1 C1227.3 286.6 1222 296.4 1224.5 305.6 C1226.9 314.7 1232.6 317.9 1250 318.2 C1267.4 318.5 1270.9 312.4 1271.1 303 Z","A":[1250,301.5],"u":[0.0,-1.0],"L":59.0},"s_torso":{"d":"M1245.9 576.5 C1228.4 576.5 1209 569.8 1196.7 557.5 C1175.8 536.8 1189.6 506.1 1204.3 486 C1225.2 457.3 1220.3 435.1 1216.1 402.3 C1211.1 362.8 1198.6 332.6 1215.6 293.3 C1222 278.6 1226.5 276.4 1242.7 274.6 C1249.7 273.9 1267.5 273 1273.4 277.1 C1277.5 280 1286.1 304.9 1288.7 311.1 C1291.7 318 1297.3 327.2 1301.5 333.6 C1309.3 345.3 1311.8 353.4 1310.5 359.7 C1309.2 365.9 1308 369.1 1301.5 373.6 C1295.1 378.1 1294.5 375.8 1293 378.7 C1283.5 397.3 1280.7 434.6 1282.3 450.7 C1285.4 482.8 1291.1 506.8 1283.3 539.2 C1277.8 562.1 1273.3 574.7 1245.9 576.5 Z","A":[1250,526.5],"u":[0.0,-1.0],"L":225.0},"s_head":{"d":"M1218.5 132.7 C1216.6 132.1 1214.2 134.4 1212.4 134.4 C1212.4 133.8 1212.5 133.4 1212.8 132.9 C1212.7 132 1211.6 132.4 1211.1 132.9 C1210.2 133.8 1209.7 133.9 1209 134.5 C1205.8 137.3 1206.1 145.6 1204.4 146.6 C1201.6 148.1 1202 146.9 1199.5 147.1 C1196 147.4 1192.3 149 1190.8 152.4 C1190.3 153.4 1190.2 154.4 1189.5 155.3 C1188.6 156.5 1187.5 156.6 1186.5 158 C1185.2 160 1184.5 161.6 1184.7 164.1 C1184.8 164.9 1185.1 165.6 1185.2 166.4 C1185.2 166.8 1185 167.5 1185.1 167.9 C1185.3 168.5 1186.1 168.7 1185.8 169.5 C1185.3 170.6 1184.1 171.9 1183.5 173.2 C1182.6 175 1181.4 176.6 1180.6 178.4 C1179.4 181.1 1177.6 184.1 1176.8 186.8 C1175.9 189.4 1173.8 194.4 1173.6 196.9 C1173.5 199.2 1172.6 201 1172.7 203.2 C1172.7 205.5 1173 208.2 1172.9 210.3 C1172.8 211.4 1173.2 212.1 1173.5 213.1 C1173.7 213.9 1173.5 214.3 1173.6 215 C1173.7 215.8 1174.3 216.3 1174.5 217 C1174.7 217.7 1174.7 218.4 1174.8 219 C1175.1 220.1 1175.6 220.4 1176.1 221.2 C1176.9 222.8 1178.3 227 1178.9 228.9 C1179.3 230.3 1179.3 230 1180.4 230.7 L1180.7 230.3 C1180.6 229.6 1179.2 226.8 1180.3 226.3 C1181.1 226 1182.2 226.3 1183 225.8 C1183.3 225.6 1183.4 223 1183.5 222.3 C1183.6 218.5 1188.2 222.3 1190.1 221 L1190.1 220.6 C1188.6 219.2 1185 220.2 1184.7 216 C1184.5 213 1192.8 217.5 1194.1 217.5 C1194.4 217.1 1194.2 216.3 1194.6 215.9 C1194.6 215.9 1199.2 214.5 1199.7 214.4 C1202 213.5 1202.4 215.2 1201.7 217 C1201.2 218.6 1195.8 218.6 1199.3 220.2 C1202.2 221.4 1200.2 228.6 1199.7 230.8 C1199.4 231.9 1197.8 239 1200.3 238.3 C1201 238.1 1203.4 233.2 1203.8 232.3 C1204 231.8 1204.4 231.3 1205.1 231.5 C1205.9 231.7 1205.9 233.2 1206.1 233.9 C1206.3 234 1206.5 234.2 1206.7 234.2 C1207.9 233 1213.8 225.4 1214.8 225.5 C1215.5 225.6 1218 228 1221.5 230.8 C1234.9 241.7 1251.3 244.3 1263.5 248.7 C1267.7 250.2 1273 252.3 1275.3 252 C1276.7 251.8 1278.2 251.8 1279.3 250.9 C1281.4 249.1 1281.8 247.7 1282.5 245.3 C1283 243.4 1285.3 241.1 1286.3 239.3 C1287.2 237.6 1287.1 236.4 1287.8 234.8 C1288.3 233.8 1287.9 232.4 1288.3 231.8 C1289.2 230.4 1294.3 231.1 1294.6 227.2 C1294.7 226.6 1293.8 221.1 1293.5 220.5 C1292.6 218 1291.1 212.9 1291.1 210.3 C1291.1 208.7 1291.2 207.2 1291.6 205.7 C1292 204.4 1292.8 203.6 1292.8 202.2 C1292.7 200.4 1293.6 199.2 1293.8 197.4 C1293.9 195 1294.2 192.2 1294.1 189.9 C1294.1 188.6 1293.7 186.8 1293.7 185.8 C1293.8 184.3 1294.1 184.2 1293.7 182.5 C1293.4 181.5 1293.3 179.4 1293.1 178.2 C1292.4 173.7 1291.6 171.4 1288.8 167.8 C1288.3 167.2 1287.5 166.2 1286.9 165.8 C1286.3 165.4 1286.1 165.5 1285.5 164.8 C1284.5 163.3 1278.5 159.8 1276.7 158.6 C1275.9 158.2 1275.2 158.4 1274.3 157.7 C1272.4 156.2 1267.9 154.8 1265.5 154.1 C1262.9 153.4 1258.2 151.5 1255.6 151.6 C1253.9 151.6 1247.9 150.8 1246.2 150.3 C1244.1 149.7 1243.3 148.1 1241.5 147.4 C1240.9 147.1 1239.3 146.7 1239.5 145.7 C1239.6 144.4 1243.3 146.2 1244 145.9 C1245.1 145.4 1243.4 144 1243.3 143.3 C1243.2 141.8 1241.8 139.4 1240.9 138.2 C1239.5 136 1238.3 135.6 1235.8 135 C1232.1 134.1 1230.2 138.5 1228.3 138.2 C1227 138.1 1225.2 137 1223.7 136.7 C1221 136.1 1219.1 136.1 1217 138.3 C1216.3 139 1214.5 143.6 1213.3 140.9 C1212.9 139.8 1213.5 138.4 1213.9 137.4 C1214.5 135.7 1218.3 133.5 1218.5 132.7 Z","A":[1250,242.5],"u":[0.0,-1.0],"L":52.5},"s_sh":{"d":"M1274.5 744.5 C1275 751 1273 748 1272 760 C1271 771.5 1270.5 792.5 1269 814.5 C1268 836.5 1265.5 874.5 1264.5 892.5 C1263.5 910.5 1264 915.5 1264 922 C1264 928.5 1265 928.5 1264.5 931.5 C1264 934.5 1262.5 938 1260 940 C1257.5 942.5 1253.5 945 1250 945 C1246.5 945 1242 942.5 1240 940 C1237.5 938 1237 936 1236.5 931.5 C1236 927 1237 920.1 1236.5 912.1 C1236 904.1 1236.5 894 1234.5 883 C1232.5 871.5 1229 857 1226.5 844 C1224 830.5 1220 814 1218.5 803 C1217 791.5 1217 784.5 1217.5 775.5 C1218 766.5 1220 757.5 1222.5 748 C1225 739 1226.5 726.5 1231.5 720.5 C1236 714.5 1244 712 1250 712 C1256 712 1264.5 715 1268.5 720.5 C1273 726 1274 737.5 1274.5 744.5 Z","A":[1250,736.5],"u":[0.0,1.0],"L":195.0},"s_ft":{"d":"M1220.4 962.3 L1220.7 962.2 C1220.9 956.7 1222.3 957.4 1223.5 953.3 L1224.2 953.2 C1223.3 948.9 1223.2 942.9 1225.7 939 C1226.1 938.8 1226.1 938.7 1226.5 938.5 C1227 936 1227.6 933.3 1228.2 930.8 C1228.7 930.7 1228.4 928.1 1228.4 927.4 C1232.4 926.3 1225.2 918.1 1234.5 920.9 C1242.8 923.3 1240.3 933.7 1259.5 927.9 C1259.9 926.7 1261.1 927.1 1261.3 926.4 C1266.8 925.2 1259.5 920.9 1264.1 916.7 C1268.2 913 1274.5 919.8 1274.8 921.8 C1275.8 921.9 1279.6 925.7 1280.3 926.7 C1281.2 926.8 1282.1 927.1 1282.3 928.1 L1282.1 928.1 C1282.4 928.6 1285.8 929.2 1286.3 931.2 L1286.5 931.2 L1286.6 930.8 C1287.3 930.9 1287.8 931.4 1288.4 931.7 L1288.3 932.3 C1289.9 933 1294.8 937 1294.9 937 C1295.2 936.2 1296.4 937.8 1296.7 938 L1296.5 938.6 C1305.4 943 1327.7 945.4 1332.3 950 C1336.2 950 1335.6 959.4 1330 962.7 C1312.6 973 1291.1 967.6 1273 966.1 C1264.8 965.5 1215.8 976.2 1220.4 962.3 Z","A":[1250,931.5],"u":[1.0,0.0],"L":65.0},"s_ua":{"d":"M1228 304.5 C1228 310 1230 315.5 1232 324.5 C1234 333.5 1238 345 1240 357.5 C1242.5 369.5 1244.5 385 1246.5 397.5 C1248 409.5 1249 422.5 1251 431 C1253 439 1255 444 1258.5 447 C1261.5 450.5 1267 451.5 1271 451 C1275 450.5 1280 449 1282 444 C1284 438.5 1284 431.5 1283 419.5 C1282.5 407.5 1278.5 387 1276.5 372.5 C1275 358 1273 345 1272 332.5 C1271 320 1272 306.5 1270.5 298.5 C1269 291 1267 289 1263.5 286.5 C1259.5 283.5 1252 281 1247 281.5 C1242 282 1236 286.5 1233 290.5 C1230 294.5 1228.5 299 1228 304.5 Z","A":[1250,301.5],"u":[0.1409,0.99002],"L":134.85},"s_fa":{"d":"M1320 543 C1316.7 534.8 1317.1 535.8 1316.2 533.3 C1312.4 522 1309.8 510.2 1306.1 498.9 C1300 480.2 1295.9 462.1 1288.6 443.5 C1287.9 441.6 1285.7 436 1284.8 433.6 C1280.9 423.3 1273.8 417.5 1263.9 421.2 C1253.9 424.9 1250.3 429.4 1254.3 443.6 C1258.4 457.9 1263.4 474.9 1264 477 C1267.8 492.2 1285.5 515.2 1292.2 531.2 C1294.8 537.4 1298.1 543.3 1299.8 549.5 C1301.4 555.8 1304.8 563.2 1313.7 561.1 C1322.6 558.9 1323.3 551.3 1320 543 Z","A":[1269,435],"u":[0.33944,0.94063],"L":122.26},"s_hand":{"d":"M1325.4 551.1 C1323.2 547.5 1325.6 551.6 1321.8 544.7 C1318.1 537.7 1312.1 536 1304.8 539.9 C1297.4 543.8 1299 551.7 1300.6 558.1 C1302.2 564.6 1303.5 572.5 1305.5 578.6 C1306 580.3 1307.8 585.2 1309.2 586 C1311.1 587.2 1310.8 588 1312 588.8 C1313.6 590 1317.2 591.5 1318.7 589.8 C1321.6 593.2 1325.1 592.2 1326 591.3 C1326.9 590.3 1326.9 589.6 1327.3 589.2 C1327.9 589.8 1329.4 590.1 1329.6 590.1 C1329.9 590.1 1331 590.3 1332.2 589.5 C1333.3 588.7 1333.7 586.7 1334 586.4 C1335.8 588.6 1338 588.9 1339.9 587.2 C1341.1 586.2 1341.2 582.8 1341.2 582.7 L1341.2 582.7 C1341.2 582.7 1342.5 582.8 1342.8 582.8 C1343.6 582.5 1343.7 580.4 1343.8 579.6 C1344.1 576.1 1348.2 572.9 1346.2 569.8 C1345.7 569 1340.2 562.4 1338.1 560.7 C1335.9 558.9 1333.2 558.2 1332 557.8 C1328.8 556.6 1327.6 554.6 1325.4 551.1 Z M1339 572.6 L1339.2 573.1 C1339.1 573.6 1338.7 574 1338.8 574.7 L1338.3 575 C1337.4 574.3 1337.6 572.4 1339 572.6 Z","A":[1269,435],"u":[0.33944,0.94063],"L":122.26}};
@@ -771,19 +571,17 @@ function sArm(J,k,c){ return piece('s_ua',J['sho'+k],J['elb'+k],c)+piece('s_fa',
 function sLegTop(J,k,c){ return piece('s_th',J['hip'+k],J['knee'+k],c); }
 function sLegLow(J,k,c,ff){ return piece('s_sh',J['knee'+k],J['ank'+k],c)+(ff?sneaker(J['ank'+k],J['toe'+k],J['knee'+k],c,false,.5,true):piece('s_ft',J['ank'+k],J['toe'+k],c)); }
 function fArm(J,k,c){ return piece('ua'+k,J['sho'+k],J['elb'+k],c)+piece('fa'+k,J['elb'+k],J['hand'+k],c)+piece('hand'+k,J['elb'+k],J['hand'+k],c); }
-function figureReal(spec,P,opt={}){
+function figureSVG(spec,P,opt={}){   // silhouette utilisée partout
   const J=fk(P), acc=opt.acc||'var(--acc)';
   const view=spec.view, front=(view!=='side');
   const N=PAL.near, F=front?PAL.near:PAL.far;
   let s='';
-  const T = view==='back' ? torsoBack(J,P) : front ? rTorsoFront(J,P) : rTorsoSide(J,P);
-  const neck=rNeck(J,P,front?'front':'side',N);
   const order=spec.order||(front?'front':'side');
   // armsBack : bras passés derrière la tête (extension triceps) → bras + haltère dessinés sous le corps
   const backArms = !!spec.armsBack;
   if(backArms && order==='side'){ s+=sArm(J,'b',F)+piece('s_fa',J.elba,J.handa,N)+piece('s_hand',J.elba,J.handa,N); if(spec.db==='one'){ const h=[(J.handa[0]+J.handb[0])/2,(J.handa[1]+J.handb[1])/2], e=[(J.elba[0]+J.elbb[0])/2,(J.elba[1]+J.elbb[1])/2]; s+=dumbbell(h,e,acc)+piece('s_hand',J.elba,J.handa,N); } }
   if(order==='side')      s+=(backArms?'':sArm(J,'b',F))+sLegTop(J,'b',F)+sLegLow(J,'b',F,spec.ffeet)+sLegTop(J,'a',N)+piece('s_neck',J.S,J.N,N)+piece('s_torso',J.H,J.S,N)+piece('s_head',J.N,J.head,N)+sLegLow(J,'a',N,spec.ffeet)+(backArms?piece('s_ua',J.shoa,J.elba,N):sArm(J,'a',N));
-  else if(order==='back') s+=rArm(J,'a',PAL.far)+rArm(J,'b',PAL.far)+head(J,P,'back')+neck+rLeg(J,'b',N,N,1,1)+rLeg(J,'a',N,N,1,1)+T;
+  else if(order==='back') s+=figureBack(J,P,acc);   // vue de dos à quatre pattes (v127)
   else if(spec.order==='tristretch'){ // étirement triceps : avant-bras plié dans le dos, l'autre bras passe derrière la tête et tient le coude
     s+=piece('faa',J.elba,J.handa,N)+piece('handa',J.elba,J.handa,N)+fLeg(J,'b',N)+fLeg(J,'a',N)+piece('torso',J.H,J.S,N)
       +piece('uab',J.shob,J.elbb,N)+piece('fab',J.elbb,J.handb,N)+piece('head',J.N,J.head,N)+piece('uaa',J.shoa,J.elba,N)+piece('handb',J.elbb,J.handb,N);
@@ -809,36 +607,41 @@ function figureReal(spec,P,opt={}){
   return s;
 }
 
-const EL = { headR:10.2 };
-const HEAD_SIDE_D = 'M785.4 157.8 C758.5 149.0 724.4 181.5 699.0 181.5 C699.0 173.3 701.3 168.0 705.1 161.0 C703.8 148.0 687.2 153.7 681.0 160.0 C668.4 172.7 661.5 174.6 651.3 183.7 C606.5 223.5 610.1 340.2 585.6 354.2 C546.4 376.4 552.2 358.3 517.2 361.6 C467.7 366.3 415.0 388.0 392.8 437.1 C386.8 450.4 384.6 465.6 375.4 477.4 C362.3 494.0 346.4 496.1 333.3 515.3 C313.6 544.4 304.8 566.5 307.7 602.2 C308.6 613.8 313.0 623.8 313.9 634.2 C314.5 640.8 311.8 650.2 313.3 655.9 C315.7 665.2 327.6 666.8 322.4 679.2 C315.9 694.6 299.1 712.5 290.2 731.3 C277.8 757.2 260.9 779.1 249.0 805.3 C232.1 842.4 207.2 884.8 194.9 923.1 C182.8 960.8 152.4 1030.5 150.2 1067.0 C148.2 1099.6 136.2 1124.7 136.8 1156.2 C137.5 1188.2 141.7 1226.2 139.8 1256.7 C138.9 1271.7 145.0 1281.9 148.5 1295.7 C151.3 1306.8 148.4 1313.3 149.6 1323.0 C151.0 1334.3 159.4 1340.8 162.7 1351.2 C165.7 1360.4 165.7 1370.3 167.7 1379.7 C170.9 1395.0 178.4 1398.7 185.0 1411.0 C196.8 1433.1 216.8 1493.1 224.7 1519.0 C230.7 1538.6 230.2 1534.9 246.5 1544.7 L250.0 1539.1 C249.5 1529.0 229.6 1490.1 245.5 1482.7 C255.6 1478.0 272.4 1483.2 282.7 1476.0 C288.0 1472.3 289.2 1435.3 289.5 1426.4 C291.3 1372.2 356.4 1426.5 383.0 1407.3 L383.0 1402.0 C362.8 1382.0 311.3 1396.4 307.0 1337.1 C303.9 1294.3 422.2 1358.5 439.9 1358.5 C444.3 1352.0 442.2 1341.7 447.1 1335.8 C447.4 1335.5 512.8 1316.3 520.1 1313.6 C552.1 1301.6 557.1 1325.9 548.3 1350.8 C540.3 1373.7 464.2 1374.2 514.1 1395.8 C555.2 1413.6 526.6 1515.2 518.8 1547.0 C515.1 1562.5 491.9 1662.9 528.4 1653.0 C538.1 1650.3 571.7 1580.0 577.4 1567.7 C581.0 1559.9 586.4 1554.1 595.9 1556.1 C607.4 1558.5 606.8 1581.0 610.4 1590.0 C612.9 1591.9 615.0 1593.9 618.1 1594.9 C635.0 1578.0 719.7 1470.0 733.0 1471.6 C742.6 1472.8 778.9 1506.8 828.3 1547.0 C1017.9 1700.8 1250.3 1737.1 1422.3 1799.2 C1481.9 1820.8 1557.1 1850.6 1590.1 1846.3 C1609.8 1843.8 1630.8 1843.8 1646.6 1830.2 C1675.4 1805.3 1681.0 1785.6 1691.2 1751.1 C1698.8 1725.4 1731.6 1692.5 1745.0 1667.1 C1758.3 1642.0 1756.8 1625.9 1767.0 1602.9 C1773.4 1588.7 1768.3 1569.3 1773.9 1560.4 C1786.2 1540.7 1859.1 1551.3 1863.0 1495.9 C1863.7 1486.7 1850.9 1408.5 1847.6 1400.3 C1833.9 1365.6 1812.9 1292.4 1813.0 1255.7 C1813.0 1233.5 1814.8 1212.8 1820.8 1191.4 C1826.1 1172.8 1837.4 1161.9 1836.7 1142.2 C1835.8 1115.8 1849.0 1098.7 1850.7 1073.6 C1853.0 1040.3 1856.7 1000.1 1856.0 967.4 C1855.6 949.6 1849.6 922.9 1850.0 909.0 C1850.7 888.0 1856.2 886.9 1849.5 862.8 C1845.6 849.0 1843.9 818.5 1841.1 801.5 C1831.0 738.8 1820.5 705.6 1780.1 654.5 C1773.6 646.4 1762.4 632.7 1754.4 626.5 C1745.9 620.0 1741.8 621.5 1734.4 611.5 C1719.4 591.2 1634.6 540.7 1608.7 525.1 C1597.9 518.6 1587.7 521.6 1575.6 512.2 C1547.9 490.9 1484.8 470.8 1450.6 460.9 C1414.2 450.2 1347.7 423.9 1311.0 424.8 C1287.2 425.4 1201.3 413.4 1178.0 406.9 C1147.7 398.3 1135.9 375.3 1110.7 365.4 C1102.3 362.1 1080.3 355.3 1082.3 341.6 C1084.9 324.1 1137.1 348.9 1146.6 344.4 C1162.1 337.0 1137.9 318.3 1136.8 307.7 C1134.5 286.8 1115.8 253.3 1103.3 235.1 C1082.3 204.4 1065.4 199.4 1031.0 190.7 C978.6 177.3 951.8 239.5 923.6 236.2 C906.5 234.2 880.9 219.2 859.8 214.5 C821.4 205.8 793.5 206.1 764.7 236.5 C754.9 246.8 728.5 312.1 712.3 274.1 C705.7 258.6 715.2 238.6 720.3 224.1 C728.6 200.7 782.6 168.9 785.4 157.8 Z';
-function eHead(J,P,view){
-  const up=dir(P.t+P.hd), fw=dir(P.t+P.hd-90), C=PAL.near;
-  // tête un peu plus petite, posée sur un cou plus long
-  const dz=(EL.headR-P.L.head)*0.2-(view==='side'?2.8:2.1);
-  const h=[J.head[0]+up[0]*dz, J.head[1]+up[1]*dz];
-  const Q=(b,a)=>[h[0]+fw[0]*b+up[0]*a, h[1]+fw[1]*b+up[1]*a], k=EL.headR/10.5;
-  let s='';
-  if(view==='side'){
-    // tête de profil : silhouette vectorielle fournie (chignon), recalée sur le repère de la tête
-    const sc=0.01455*k, ma=fw[0]*sc, mb=fw[1]*sc, mc=-up[0]*sc, md=-up[1]*sc;
-    const me=h[0]-ma*1231-mc*1171, mf=h[1]-mb*1231-md*1171;
-    s+=`<path transform="matrix(${ma.toFixed(5)} ${mb.toFixed(5)} ${mc.toFixed(5)} ${md.toFixed(5)} ${me.toFixed(2)} ${mf.toFixed(2)})" d="${HEAD_SIDE_D}" fill="${C}"/>`;
-  } else {
-    const bun=Q(0,11.6); s+=`<circle cx="${f1(bun[0])}" cy="${f1(bun[1])}" r="3.5" fill="${C}"/>`;
-    const half=[[0,10.4],[3.6,9.6],[6,7.4],[7,3.6],[7.1,0.8],[7.6,-0.2],[7.3,-1.8],[6.6,-3.4],[5.4,-6],[3.6,-8.6],[1.7,-10.1],[0,-10.5]];
-    const face=[...half, ...half.slice(1,-1).reverse().map(([b,a])=>[-b,a])];
-    s+=`<path d="${smooth(face.map(([b,a])=>Q(b,a)))}" fill="${C}"/>`;
-  }
+// ---------- vue de dos à quatre pattes (Fire hydrants, v127) ----------
+// arrière de la tête et chignon, dos avec sillon, brassière (bande + bretelles), short sur les fessiers,
+// cuisses sous le short, semelles des baskets tournées vers nous ; la jambe levée part sur le côté, genou plié
+function soleBack(c,ax,size){
+  const [x,y]=c, w=size*0.4, h=size;
+  const pts=[[0,-h*.55],[w*.85,-h*.42],[w,-h*.1],[w*.8,h*.2],[w*.7,h*.42],[0,h*.52],[-w*.7,h*.42],[-w*.8,h*.2],[-w,-h*.1],[-w*.85,-h*.42]];
+  const a=ax*Math.PI/180, rot=p=>[x+p[0]*Math.cos(a)-p[1]*Math.sin(a), y+p[0]*Math.sin(a)+p[1]*Math.cos(a)], pp=q=>f1(q[0])+' '+f1(q[1]);
+  return `<path d="${smooth(pts.map(rot))}" fill="#4A4D5C"/><path d="${smooth(pts.map(([u,v])=>rot([u*.7,v*.8])))}" fill="#CFCBC1"/>`
+       + `<path d="M${pp(rot([-w*.5,h*.08]))} L${pp(rot([w*.5,h*.08]))}" stroke="#4A4D5C" stroke-width="1.5"/>`;
+}
+function limbBack(a,b,r0,r1,c){ const n=nrmv(a,b), m=(r0+r1)/2+.3; return limbR(a,b,n,[[0,r0],[0.5,m],[1,r1]],[[0,r0],[0.5,m],[1,r1]],c); }
+function figureBack(J,P,acc){
+  const SIL=PAL.near, GEAR='#4A4D5C', GEARD='#3B3E4D';
+  const H=J.H, S=J.S, hd=J.head, r=P.L.head, X=H[0];
+  let s=rArm(J,'a',PAL.far)+rArm(J,'b',PAL.far);
+  s+=`<path d="M${f1(X-3.4)} ${f1(S[1])} L${f1(X-3.8)} ${f1(hd[1])} L${f1(X+3.8)} ${f1(hd[1])} L${f1(X+3.4)} ${f1(S[1])}Z" fill="${SIL}"/>`;
+  s+=`<circle cx="${f1(hd[0])}" cy="${f1(hd[1]+2)}" r="${r}" fill="${SIL}"/><circle cx="${f1(hd[0])}" cy="${f1(hd[1]-r*.75)}" r="${f1(r*.42)}" fill="${SIL}"/>`;
+  const raised = J.kneea[1] < J.hipa[1]+20;
+  const legDown=k=>{ const hp=J['hip'+k], kn=J['knee'+k]; return limbBack([hp[0],hp[1]+4],kn,7.6,5.4,SIL)+soleBack([kn[0],kn[1]+4],0,13); };
+  s+=legDown('b'); if(!raised) s+=legDown('a');
+  const sw=P.sw+2, ww=P.w+2.5, yS=S[1]-3, yW=H[1]-3;
+  s+=`<path d="${smooth([[X-sw,yS+2],[X-sw*.6,yS-1.5],[X,yS-2.2],[X+sw*.6,yS-1.5],[X+sw,yS+2],[X+sw-1,(yS+yW)/2],[X+ww,yW],[X+ww,yW+3],[X-ww,yW+3],[X-ww,yW],[X-sw+1,(yS+yW)/2]])}" fill="${SIL}"/>`;
+  s+=`<path d="M${f1(X)} ${f1(yS+3)} L${f1(X)} ${f1(yW)}" stroke="#D9D7EA" stroke-width="1.3" stroke-linecap="round"/>`;
+  s+=`<path d="M${f1(X-sw+.6)} ${f1(yS+2.6)} L${f1(X+sw-.6)} ${f1(yS+2.6)} L${f1(X+sw-.9)} ${f1(yS+5.4)} L${f1(X-sw+.9)} ${f1(yS+5.4)}Z" fill="${acc}"/>`;
+  for(const sg of [1,-1]) s+=`<path d="M${f1(X+sg*sw*.42)} ${f1(yS+3)} L${f1(X+sg*sw*.5)} ${f1(yS-1.2)}" stroke="${acc}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const yB=H[1]+11, gw=P.w+7.5;
+  s+=`<path d="${smooth([[X-ww-.5,yW+1],[X,yW+.4],[X+ww+.5,yW+1],[X+gw,H[1]+3],[X+gw-1,yB-2],[X+gw*.55,yB+1.2],[X+1,yB-1.4],[X-1,yB-1.4],[X-gw*.55,yB+1.2],[X-gw+1,yB-2],[X-gw,H[1]+3]])}" fill="${GEAR}"/>`;
+  s+=`<path d="M${f1(X)} ${f1(H[1]-1)} L${f1(X)} ${f1(yB-2)}" stroke="${GEARD}" stroke-width="1.3" stroke-linecap="round"/>`;
+  s+=`<path d="M${f1(X-ww)} ${f1(yW+1.2)} L${f1(X+ww)} ${f1(yW+1.2)}" stroke="${GEARD}" stroke-width="1.2"/>`;
+  if(raised){ const hp=J.hipa, kn=J.kneea, st=[hp[0]+2,hp[1]];
+    s+=limbBack(st,kn,7.6,5.4,SIL)+limbBack(st,[hp[0]+(kn[0]-hp[0])*.2,hp[1]+(kn[1]-hp[1])*.2],8,7.8,GEAR)+soleBack([kn[0]+3,kn[1]+3],-80,14); }
   return s;
 }
-function eNeck(J,P,view,C){
-  const up=dir(P.t+P.hd), fw=dir(P.t+P.hd-90), h=J.head;
-  const top = view==='side' ? [h[0]-up[0]*5.2-fw[0]*1.2, h[1]-up[1]*5.2-fw[1]*1.2] : [h[0]-up[0]*2, h[1]-up[1]*2];
-  return view==='side' ? capsule(J.S, top, 3.6, 2.8, C) : capsule(J.S, top, 4.8, 4.4, C);
-}
 
-// silhouette utilisée partout
-figureSVG = figureReal;
+
 
 /* =========================================================
    2. EXERCICES (mises en situation redessinées)
@@ -847,7 +650,6 @@ const ST = {t:180, a:{ua:3,fa:3}, b:{ua:-3,fa:-3}};             // debout, profi
 const FR = {t:180, w:8.8, sw:15.8, a:{ua:4.25,fa:10.2,th:1.1,sh:0.3,ft:90}, b:{ua:-4.25,fa:-10.2,th:-1.1,sh:-0.3,ft:-90}}; // debout, face
 const S = (o)=>({...ST,...o, a:{...ST.a,...(o.a||{})}, b:{...ST.b,...(o.b||{})}});
 const F = (o)=>({...FR,...o, a:{...FR.a,...(o.a||{})}, b:{...FR.b,...(o.b||{})}});
-const LYING = {t:-90, x:120};
 // allongé sur le dos : bassin à G-13 et tête relevée de 10° (hd:-10) pour que les fesses et les cheveux posent sur le sol sans le traverser ;
 // ikFoot / ikHand gardent les pieds ou les mains au même point du sol pendant tout le mouvement
 
@@ -957,9 +759,9 @@ kneepushup:{name:'Pompes sur les genoux', view:'side', mat:1, tip:'Corps aligné
 sideplank:{name:'Gainage latéral', view:'front', ffeet:1, mat:1, hold:1, tip:'Hanche haute, coude sous l’épaule.',
   A:SPA,
   B:SPB},
-hydrant:{name:'Fire hydrants', view:'back', order:'back', mat:1, tip:'À quatre pattes, lève le genou plié sur le côté, comme un chien près d’une bouche d’incendie. Bassin immobile.',
-  A:{t:180, w:10, sw:15, L:{torso:8, sh:2, ft:2, ua:27, fa:23, neck:4, head:9}, a:{ua:3,fa:0,th:3,sh:0,ft:0}, b:{ua:-3,fa:0,th:-3,sh:0,ft:0}},
-  B:{t:180, w:10, sw:15, L:{torso:8, sh:2, ft:2, ua:27, fa:23, neck:4, head:9}, a:{ua:3,fa:0,th:88,sh:10,ft:0}, b:{ua:-3,fa:0,th:-3,sh:0,ft:0}}},
+hydrant:{name:'Fire hydrants', view:'back', order:'back', mat:1, tip:'À quatre pattes, lève le genou plié sur le côté, comme un chien près d’une borne. Bassin immobile.',
+  A:{t:180, w:10, sw:15, L:{torso:15, sh:2, ft:2, ua:31, fa:29, neck:4, head:8.5}, a:{ua:3,fa:0,th:3,sh:0,ft:0}, b:{ua:-3,fa:0,th:-3,sh:0,ft:0}},
+  B:{t:180, w:10, sw:15, L:{torso:15, sh:2, ft:2, ua:31, fa:29, neck:4, head:8.5}, a:{ua:3,fa:0,th:80,sh:10,ft:0}, b:{ua:-3,fa:0,th:-3,sh:0,ft:0}}},
 superman:{name:'Superman', view:'side', mat:1, tip:'Soulève bras et jambes, nuque dans le prolongement du dos.',
   A:{t:90, pin:{j:'H',x:115,y:G-8}, a:{ua:90,fa:90,th:-90,sh:-90,ft:-90}, b:{ua:90,fa:90,th:-90,sh:-90,ft:-90}},
   B:{t:97, pin:{j:'H',x:115,y:G-8}, a:{ua:110,fa:112,th:-100,sh:-102,ft:-102}, b:{ua:110,fa:112,th:-100,sh:-102,ft:-102}}},
@@ -980,8 +782,10 @@ hipflexor:{name:'Fléchisseurs de hanche', view:'side', mat:1, hold:1, tip:'Fent
   A:{t:184, pin:{j:'anka',x:170}, a:{th:88,sh:-18,ua:178,fa:180}, b:{th:-6,sh:-90,ft:-90,ua:178,fa:180}},
   B:{t:188, pin:{j:'anka',x:172}, a:{th:87,sh:-19,ua:182,fa:184}, b:{th:-8,sh:-90,ft:-90,ua:182,fa:184}}},
 childpose:{name:'Position de l’enfant', view:'side', mat:1, hold:1, tip:'Fesses vers les talons, bras allongés devant, front vers le tapis.',
-  A:{t:68, hd:19, pin:{j:'kneea',x:150,y:G-6.5}, a:{th:60,sh:-90,ft:-92,ua:86,fa:86}, b:{th:60,sh:-90,ft:-92,ua:86,fa:86}},
-  B:{t:69.5, hd:17.5, pin:{j:'kneea',x:150,y:G-6.5}, a:{th:60,sh:-90,ft:-92,ua:86,fa:86}, b:{th:60,sh:-90,ft:-92,ua:86,fa:86}}},
+  // v128 : genou relevé pour que la cuisse pose sur le sol sans le traverser, tibia qui descend vers le pied à plat,
+  //        avant-bras et front au sol
+  A:{t:68, hd:10, pin:{j:'kneea',x:150,y:G-11}, a:{th:60,sh:-81,ft:-90,ua:86,fa:82}, b:{th:60,sh:-81,ft:-90,ua:86,fa:82}},
+  B:{t:69.5, hd:8.5, pin:{j:'kneea',x:150,y:G-11}, a:{th:60,sh:-81,ft:-90,ua:86,fa:82}, b:{th:60,sh:-81,ft:-90,ua:86,fa:82}}},
 tricepstretch:{name:'Triceps', view:'front', order:'tristretch', hold:1, tip:'Main dans le dos, l’autre main pousse doucement le coude.',
   A:F({a:{ua:172,fa:-20}, b:{ua:163.9,fa:88.3}}),
   B:F({hd:-4, a:{ua:170,fa:-22}, b:{ua:161.9,fa:88.7}})},
@@ -1047,7 +851,7 @@ const EXTRAS = [
    ========================================================= */
 const ease = k => k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;
 function phaseAt(ms, spec){
-  if(spec.hold){ const s=(Math.sin(ms/900)+1)/2; return {k:s, label:-1}; }
+  if(spec.hold) return {k:1, label:-1};   // v129 : position tenue immobile, sans respiration
   const T=3400, u=(ms%T)/T;
   if(u<.16) return {k:0,label:0};
   if(u<.5) return {k:ease((u-.16)/.34),label:(u-.16)/.34<.5?0:1};
@@ -1095,14 +899,14 @@ function fixedVB(spec,pad,ar,bas){
   return `${(cx-w/2).toFixed(1)} ${(yb-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
 }
 function clearFigs(root){ for(const f of [...figs]) if(root.contains(f.svg)) figs.delete(f); }
-let paused=false;
 function loop(now){
   for(const f of figs){
     if(!f.svg.isConnected){ figs.delete(f); continue; }
     if(f.svg.getClientRects().length===0) continue;
     const ph = phaseAt(now + (f.opt.offset||0), f.spec);
+    if(f.spec.hold && f.fixe){ continue; }
     let P;
-    if(f.spec.hold) P = lerp(f.spec.A, f.spec.B, ph.k);
+    if(f.spec.hold){ P = f.spec.B; f.fixe=1; }
     else P = poseAt(f.spec, ph.k);
     f.bd.innerHTML = figureSVG(f.spec, P, {acc:f.opt.acc});
     if(f.opt.onPhase && ph.label!==f.last){ f.last=ph.label; f.opt.onPhase(ph.label); }
@@ -1171,8 +975,19 @@ function renderHome(){
   });
   $('libCount').textContent=Object.keys(EX).length;
 }
-// remise à zéro directe, sans fenêtre de confirmation (v109)
-$('resetBtn').onclick=()=>{ store.set(Array(12).fill(false)); renderTrack(); renderHome(); };
+// remise à zéro directe, sans fenêtre de confirmation (v109), qu'on peut annuler pendant 5 s (v128)
+$('resetBtn').onclick=()=>{
+  const avant=store.get().slice(); if(!avant.some(Boolean)) return;
+  store.set(Array(12).fill(false)); renderTrack(); renderHome();
+  toast('Progression remise à zéro', ()=>{ store.set(avant); renderTrack(); renderHome(); });
+};
+// bandeau en bas de l'écran pendant 5 s, avec un bouton Annuler
+let toastT=null;
+function toast(txt,annuler){
+  const t=$('toast'); $('toastTxt').textContent=txt; t.classList.add('on'); clearTimeout(toastT);
+  $('toastBtn').onclick=()=>{ clearTimeout(toastT); t.classList.remove('on'); annuler(); };
+  toastT=setTimeout(()=>t.classList.remove('on'),5000);
+}
 
 /* =========================================================
    7. ÉCRAN SÉANCE
@@ -1211,21 +1026,18 @@ function sessionTabs(key){
 function openSession(key){
   cur.key=key;
   let title, ey, sub, color;
-  // infos de l'en-tête en pastilles courtes : [icône, texte]
-  const I_LOOP=PICTO.tours;
-  const I_TIME=PICTO.chrono;
-  const I_GRID=PICTO.bibliotheque;
+  // infos de l'en-tête en pastilles courtes (texte seul)
   const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
   if(key==='all'){ title='Tous les exercices'; ey='Bibliothèque'; color='--commun';
-    sub=[[I_GRID,`${Object.keys(EX).length} exercices`]]; }
+    sub=[`${Object.keys(EX).length} exercices`]; }
   else if(typeof key==='string'){ const x=EXTRAS[+key.slice(1)]; title=x.title; ey='Bloc commun'; color=x.color;
-    sub=x.sub.split(' · ').map((t,i)=>[i?'':I_TIME,cap(t)]); }
+    sub=x.sub.split(' · ').map(cap); }
   else { const s=SESSIONS[key]; title=s.title; ey='Séance '+s.n; color=s.color;
-    sub=[[I_LOOP,`${s.rounds} tours`], ...(s.blocks.length>1?[['','Abdos puis bras']]:[]), [I_TIME,'Repos 40 s'], [I_TIME,'1 min entre tours']]; }
+    sub=[`${s.rounds} tours`, ...(s.blocks.length>1?['Abdos puis bras']:[]), 'Repos 40 s', '1 min entre tours']; }
   cur.acc=color;
   $('session').style.setProperty('--acc',`var(${color})`);
   $('sEy').textContent=ey; $('sTitle').textContent=title;
-  $('sPills').innerHTML=sub.map(([,t])=>`<span class="badge">${t}</span>`).join('');
+  $('sPills').innerHTML=sub.map(t=>`<span class="badge">${t}</span>`).join('');
   cur.tabs=sessionTabs(key);
   const def = typeof key==='string' ? 0 : 1;
   $('sGo').style.display = key==='all' ? 'none' : '';
@@ -1330,7 +1142,7 @@ const ICON_PAUSE=PICTO.pause;
 const ICON_PLAY=PICTO.lecture;
 
 function startPlayer(key){
-  PL.key=key; PL.steps=buildSteps(key); PL.i=0;
+  PL.key=key; PL.steps=buildSteps(key); PL.i=0; PL.debut=Date.now();
   $('player').style.setProperty('--acc',`var(${cur.acc})`);
   $('pDone').classList.remove('on');
   buildSegs();
@@ -1340,6 +1152,13 @@ function startPlayer(key){
 }
 // proportions réelles de la scène : la silhouette prend toute la place disponible
 function ratioScene(h){ return (h.clientWidth&&h.clientHeight)? h.clientWidth/h.clientHeight : 1.1; }
+// « REPOS » centré sur la même ligne que le chrono de droite (v132)
+function alignRest(){
+  const c=document.querySelector('#pBig .chrono b'), sc=document.querySelector('.pscene');
+  if(!c||!sc) return; const r=c.getBoundingClientRect(), q=sc.getBoundingClientRect();
+  $('pRestTag').style.top = (r.top + r.height/2 - q.top) + 'px';
+}
+addEventListener('resize',alignRest);
 function goStep(i){
   PL.i=Math.max(0,Math.min(i,PL.steps.length-1));
   const st=PL.steps[PL.i];
@@ -1379,6 +1198,7 @@ function goStep(i){
     makeFig(holder,EX[nextEx.it.ex],{static:0,vb:fitVB(EX[nextEx.it.ex],14,1)}); pn.replaceChild(holder.firstChild,holder);
     pn.insertAdjacentHTML('beforeend',`<div><small>À venir</small><b>${EX[nextEx.it.ex].name}</b> <span class="badge" style="margin-left:6px;padding:4px 10px;font-size:12px">${nextEx.it.dose}</span></div>`);
   } else pn.style.visibility='hidden';   // garde sa place : les commandes ne bougent pas
+  alignRest();
 }
 // barre de progression en segments : échauffement, chaque tour, finisher, étirements
 function segKey(sect){ const t=sect.match(/Tour \d+\/\d+/); return t?t[0]:sect.replace(/ · .*/,''); }
@@ -1417,9 +1237,28 @@ function tick(){
 function next(){ if(PL.i>=PL.steps.length-1) finish(); else goStep(PL.i+1); }
 function finish(){
   clearInterval(PL.timer); keepAwake(false);
-  let txt='Bravo, c’est fait. Bois un verre d’eau.';
-  if(typeof PL.key==='number'){ markDone(SESSIONS[PL.key].n); const n=store.get().filter(Boolean).length; txt=`Séance ${SESSIONS[PL.key].n} enregistrée · ${n} / 12 séances du programme réalisées.`; }
-  $('pDoneTxt').textContent=txt; $('pDone').classList.add('on'); fillSegs(PL.steps.length);
+  // durée réelle, pauses comprises (v128)
+  const mn=Math.max(1,Math.round((Date.now()-PL.debut)/60000)), duree = mn<60 ? mn : `${Math.floor(mn/60)} h ${String(mn%60).padStart(2,'0')}`;
+  const seance = typeof PL.key==='number', S = seance ? SESSIONS[PL.key] : EXTRAS[+String(PL.key).slice(1)];
+  let jour=-1;
+  if(seance){ const avant=store.get().slice(); markDone(S.n); jour=store.get().findIndex((x,i)=>x&&!avant[i]); }
+  // en-tête
+  $('dKick').textContent = seance ? `Séance ${S.n} · ${S.title}` : 'Bloc commun';
+  $('dTitle').textContent = seance ? 'Séance terminée !' : S.key==='str' ? 'Étirements terminés !' : `${S.title} terminé !`;
+  // chiffres
+  const nbEx = seance ? S.blocks.reduce((a,b)=>a+b.items.length,0) : S.items.length;
+  const tuile=(v,l,c='')=>`<div><b class="${c}">${v}</b><small>${l}</small></div>`;
+  $('dStats').innerHTML = tuile(duree, mn<60?'minutes':'durée','acc')
+    + tuile(nbEx, S.key==='str'?'positions':seance?'exercices':'mouvements') + (seance?tuile(S.rounds,'tours'):'');
+  // programme
+  const p=store.get(), nx=nextIdx();
+  let h=''; for(let w=0;w<4;w++){ h+='<div class="wkg">'; for(let k=0;k<3;k++){ const i=w*3+k;
+    h+=`<span class="nd ${p[i]?'done':''} ${i===jour?'jour':''}" style="--c:var(${SESSIONS[k].color})">${p[i]?PICTO.coche:k+1}</span>`; } h+='</div>'; }
+  $('dTrack').innerHTML=h; $('dCount').textContent=`${p.filter(Boolean).length} / 12`;
+  // la suite
+  $('dNext').innerHTML = nx<0 ? '<small>Programme</small><b>Les 12 séances sont faites, bravo&nbsp;!</b>'
+    : `<small>${seance?'Prochaine séance':'À faire ensuite'}</small><b>Séance ${SESSIONS[nx%3].n} · ${SESSIONS[nx%3].title}</b><span class="badge">Semaine ${Math.floor(nx/3)+1} sur 4</span>`;
+  $('pDone').classList.add('on'); fillSegs(PL.steps.length);
 }
 $('pMain').onclick=()=>next();
 $('pPrev').onclick=()=>goStep(PL.i-1);
