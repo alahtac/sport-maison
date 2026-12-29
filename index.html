@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=115">
-<link rel="icon" type="image/png" href="icon-192.png?v=115">
+<link rel="apple-touch-icon" href="icon-180.png?v=118">
+<link rel="icon" type="image/png" href="icon-192.png?v=118">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -101,7 +101,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .view{position:fixed;inset:0;padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-6));display:none}
 .view.on{display:flex}
 /* ---------- ACCUEIL (v93 : disposition « Studio » : en-tête souligné, séances en lignes numérotées) ---------- */
-#home{flex-direction:column;background:radial-gradient(60% 70% at 70% 100%,color-mix(in srgb,var(--seance-1) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
+#home{flex-direction:column;background:var(--bg)}   /* fond uni (v117) : les couleurs restent dans les blocs des séances */
 /* en-tête commun (v105) : un bandeau en pilule, fond --bg2 et filet --line ; sur-titre + titre --t-l,
    puis à droite la progression (accueil) ou les infos en pastilles et Démarrer (séances) */
 .shead{flex:none;display:flex;align-items:center;gap:var(--space-4);height:calc(var(--h-m) + 2 * var(--space-3));box-sizing:border-box;padding:0 var(--space-3) 0 var(--space-6);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-pill)}
@@ -124,16 +124,22 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .nd.next{background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--ink);box-shadow:0 0 0 2px var(--c) inset}
 .nd:active{transform:scale(.92)}
 .reset{color:var(--dim);width:var(--h-s);height:var(--h-s)}
-/* les trois séances */
-.rows{flex:1;min-height:0;display:flex;flex-direction:column}
-.row{flex:1;min-height:0;width:100%;display:flex;align-items:center;gap:var(--space-6);border-bottom:1px solid var(--line);padding:0 var(--space-1);text-align:left}
-.row .num{font-size:var(--t-xl);font-weight:800;letter-spacing:-.04em;width:88px;flex:none}
-.row .art{width:150px;align-self:stretch;flex:none;position:relative}
-.row .art svg{position:absolute;inset:var(--space-2) 0 0;width:100%;height:calc(100% - var(--space-2))}
-.row .tx{flex:1;min-width:0}
-.row h2{font-size:var(--t-l);letter-spacing:-.02em}
+/* concentricité (v118) : arrondi du bloc = rayon du bouton Démarrer (--h-m / 2) + sa marge --space-3 ;
+   « À faire » (rayon 14) à --space-6 du coin */
+/* les trois séances (v116) : trois blocs côte à côte, fond --bg2 et filet --line comme le bandeau ;
+   numéro et « À faire » en haut, silhouette en grand sur une lueur de la couleur de séance, posée sur un filet,
+   puis titre, infos et Démarrer sur toute la largeur */
+.rows{flex:1;min-height:0;display:flex;gap:var(--space-3);padding-top:var(--space-4)}
+.row{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;padding:var(--space-3);border:1px solid var(--line);border-radius:calc(var(--h-m) / 2 + var(--space-3));overflow:hidden;text-align:left;
+  background:radial-gradient(80% 60% at 50% 70%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%),var(--bg2)}
+.row .num{position:absolute;top:var(--space-6);left:var(--space-6);line-height:var(--h-xs);font-size:var(--t-l);font-weight:800;letter-spacing:-.04em;color:var(--mute)}
+.row .art{flex:1;min-height:0;position:relative;margin:0 calc(-1 * var(--space-3));border-bottom:1px solid var(--line)}
+.row .art svg{position:absolute;left:0;right:0;top:calc(var(--space-8) + var(--space-6));bottom:0;width:100%;height:calc(100% - var(--space-8) - var(--space-6))}
+.row .tx{flex:none;padding:var(--space-4) var(--space-3) var(--space-3)}
+.row h2{font-size:var(--t-l);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .meta{color:var(--mute);margin-top:var(--space-1);font-size:var(--t-b)}
-.row .next{display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-size:var(--t-xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-left:var(--space-3);vertical-align:middle}
+.row .next{position:absolute;top:var(--space-6);right:var(--space-6);display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-size:var(--t-xs);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.row .btn{width:100%}
 /* blocs communs et bibliothèque */
 .foot{flex:none;display:flex;gap:var(--space-3);padding-top:var(--space-4)}
 .extras{flex:3;display:flex;gap:var(--space-3)}
