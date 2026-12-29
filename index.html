@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14162B">
 <title>Programme maison</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=118">
-<link rel="icon" type="image/png" href="icon-192.png?v=118">
+<link rel="apple-touch-icon" href="icon-180.png?v=126">
+<link rel="icon" type="image/png" href="icon-192.png?v=126">
 <meta name="apple-mobile-web-app-title" content="Sport maison">
 <style>
 /* Valeurs du design system, déduites de design/design-system/tokens.json : modifier tokens.json, pas ce bloc. */
@@ -29,8 +29,6 @@
   --seance-3:#22C7A9;
   --commun:#5CB8FF;
   --acc:var(--seance-1);
-  --art-top:#2A2E58;
-  --art-bottom:#1E2142;
   --voile-clair-fort:rgba(255,255,255,.14);
   --voile-sombre:rgba(0,0,0,.2);
   --sil:#F3F1EA;
@@ -44,7 +42,7 @@
   --prop:#3A3F72;
   --prop-arete:#545A96;
   --r-l:20px;
-  --r-xl:28px;
+  --r-xl:38px;
   --r-pill:999px;
   --h-xs:28px;
   --h-s:40px;
@@ -130,7 +128,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
    numéro et « À faire » en haut, silhouette en grand sur une lueur de la couleur de séance, posée sur un filet,
    puis titre, infos et Démarrer sur toute la largeur */
 .rows{flex:1;min-height:0;display:flex;gap:var(--space-3);padding-top:var(--space-4)}
-.row{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;padding:var(--space-3);border:1px solid var(--line);border-radius:calc(var(--h-m) / 2 + var(--space-3));overflow:hidden;text-align:left;
+.row{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;text-align:left;
   background:radial-gradient(80% 60% at 50% 70%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%),var(--bg2)}
 .row .num{position:absolute;top:var(--space-6);left:var(--space-6);line-height:var(--h-xs);font-size:var(--t-l);font-weight:800;letter-spacing:-.04em;color:var(--mute)}
 .row .art{flex:1;min-height:0;position:relative;margin:0 calc(-1 * var(--space-3));border-bottom:1px solid var(--line)}
@@ -147,7 +145,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .pilx span{color:var(--mute);font-weight:600;font-size:var(--t-s)}
 .pilx:active{background:var(--card)}
 /* ---------- SÉANCE / BLOC COMMUN / BIBLIOTHÈQUE (v93 : disposition « Studio ») ---------- */
-#session{flex-direction:column;background:radial-gradient(60% 70% at 72% 100%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
+#session{flex-direction:column;background:var(--bg)}
 /* en-tête des séances : bouton retour rond, puis sur-titre + titre, infos en pastilles, Démarrer */
 #session .shead{padding-left:var(--space-3)}
 #session .shead .t{flex:0 1 auto}
@@ -169,29 +167,37 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .item.lib{flex-wrap:wrap}.item.lib .d{flex-basis:100%;max-width:none;text-align:left;padding-left:46px;margin-top:-2px}
 /* aperçu : un seul bloc, l'illustration en haut, les infos accolées en bas */
 .stage{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;border-radius:var(--r-xl);border:1px solid var(--line);overflow:hidden;
-  background:radial-gradient(80% 70% at 50% 100%,color-mix(in srgb,var(--acc) 35%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
+  background:radial-gradient(80% 70% at 50% 100%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%),var(--bg2)}   /* comme les blocs de l'accueil */
 .stage .fig{flex:1;min-height:0;position:relative}
 .stage .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.phase{position:absolute;top:var(--space-4);left:var(--space-4);display:flex;gap:var(--space-2)}
+.phase{position:absolute;top:var(--space-6);left:var(--space-6);display:flex;gap:var(--space-2)}
 .phase span{display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);font-size:var(--t-xs);font-weight:700;background:var(--voile-sombre);color:var(--dim);transition:.25s}
 .phase span.on{background:var(--ink);color:var(--bg)}
 .stage .info{flex:none;box-sizing:border-box;height:calc(var(--h-l) + var(--h-m) + var(--space-1));display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) var(--space-6);background:var(--bg2);border-top:1px solid var(--line)}
 .stage .info>div{align-self:flex-start}   /* texte calé en haut : sur-titre et nom toujours au même endroit */
 .stage .info h2{font-size:var(--t-m);line-height:1.15;margin-top:var(--space-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .info p{margin:var(--space-1) 0 0;color:var(--mute);font-size:var(--t-s);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.dose{flex:none;font-size:var(--t-b);font-weight:800;background:var(--ink);color:var(--bg);border:2px solid var(--ink);border-radius:var(--r-pill);padding:var(--space-2) var(--space-4);white-space:nowrap}
+/* nom + pilule de dose sur la même ligne, comme le titre et les pastilles du bandeau */
+.stage .info .nm{display:flex;align-items:center;gap:var(--space-3);min-width:0;margin-top:var(--space-1)}
+.stage .info .nm h2{margin-top:0;min-width:0}
+/* pilule de dose : même style que les pastilles du bandeau (.badge, texte --mute) */
+.dose{flex:none;display:inline-flex;align-items:center;height:var(--h-xs);padding:0 var(--space-3);border-radius:var(--r-pill);font-size:var(--t-xs);font-weight:700;background:var(--card2);color:var(--mute);white-space:nowrap}
 .nav2{display:none}
 /* ---------- LECTEUR (v93 : disposition « Studio » : la silhouette à gauche, l'exercice, le chrono et les commandes à droite) ---------- */
 #player{padding:0;overflow:hidden;display:none}
 #player.on{display:grid;grid-template-columns:1fr 360px}
-.pscene{position:relative;background:radial-gradient(90% 80% at 50% 100%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
-.restmode .pscene{background:radial-gradient(90% 80% at 50% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom))}
-.pfig{position:absolute;left:0;right:0;top:calc(var(--sat) + var(--space-8) + var(--h-m));bottom:calc(var(--sab) + var(--space-6) + var(--barre))}
+/* la silhouette dans un bloc (v123), comme l'aperçu des séances : fond --bg2 + lueur de la couleur de séance, arrondi --r-xl, marge d'écran 24 */
+.pscene{position:relative;overflow:hidden;margin:calc(var(--sat) + var(--space-6)) var(--space-6) calc(var(--sab) + var(--space-6)) calc(var(--sal) + var(--space-6));border:1px solid var(--line);border-radius:var(--r-xl);
+  background:radial-gradient(80% 70% at 50% 100%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%),var(--bg2)}
+.restmode .pscene{background:radial-gradient(80% 70% at 50% 100%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%),var(--bg2)}
+/* sol (v126) : un simple filet sur toute la largeur du bloc, comme les tuiles de l'accueil ; la silhouette pose dessus */
+.pfig{position:absolute;left:0;right:0;top:calc(2 * var(--space-3) + var(--h-m));bottom:var(--space-8);border-bottom:1px solid var(--line)}
 .pfig svg{position:absolute;inset:0;width:100%;height:100%}
 .restmode .pfig svg{opacity:.5}
-.pclose{position:absolute;top:calc(var(--sat) + var(--space-6));left:calc(var(--sal) + var(--space-6));background:var(--voile-sombre)}
-/* avancement de la séance, en bas de la scène */
-.segs{position:absolute;left:calc(var(--sal) + var(--space-6));right:var(--space-6);bottom:calc(var(--sab) + var(--space-6));display:flex;gap:var(--space-1)}
+/* fermer concentrique (rayon 26) à 12 du bord */
+.pclose{position:absolute;top:var(--space-3);left:var(--space-3);background:var(--voile-sombre)}
+/* avancement de la séance (v125) : en haut de la colonne de droite */
+.segs{display:flex;gap:var(--space-1);flex:none;margin-bottom:var(--space-3)}
 .segs i{height:var(--barre);border-radius:var(--r-pill);background:var(--voile-clair-fort);overflow:hidden}
 .segs b{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
 .switch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);font-weight:800;font-size:var(--t-m);padding:var(--space-4) var(--space-6);border-radius:var(--r-l);opacity:0;transition:.3s;pointer-events:none;z-index:4}
@@ -201,7 +207,8 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .restmode .restTag{display:flex}
 .restTag.long{font-size:var(--t-xl);letter-spacing:.02em;text-align:center;padding:0 var(--space-6)}
 /* colonne de droite */
-.pside{background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:var(--space-3);padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) var(--space-6);min-width:0}
+/* colonne de droite (v124) : posée sur le fond, sans panneau, comme la liste des séances à côté de l'aperçu */
+.pside{display:flex;flex-direction:column;gap:var(--space-3);padding:calc(var(--sat) + var(--space-6)) calc(var(--sar) + var(--space-6)) calc(var(--sab) + var(--space-6)) 0;min-width:0}
 .pside>*{flex:none}
 /* hauteurs fixes : rien ne bouge d'un exercice à l'autre, quelle que soit la longueur des textes */
 .pside .kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -222,7 +229,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 .pnext .badge{display:block;background:none!important;padding:0!important;margin-left:0!important;height:auto;line-height:1.4;color:var(--mute);font-size:var(--t-b)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctl{display:flex;gap:var(--space-2);flex:none}
 .pctl .main{flex:1}
-.done-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);background:radial-gradient(90% 70% at 50% 100%,color-mix(in srgb,var(--acc) 35%,transparent),transparent 70%),linear-gradient(180deg,var(--art-top),var(--art-bottom));z-index:5;text-align:center;padding:var(--space-8)}
+.done-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);background:var(--bg);z-index:5;text-align:center;padding:var(--space-8)}
 .done-screen.on{display:flex}
 .done-screen h1{font-size:var(--t-xl)}
 .done-screen p{color:var(--mute);font-size:var(--t-m);margin:0;max-width:520px;line-height:1.5}
@@ -231,7 +238,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
    Safari sur iPad ignore l'orientation du manifeste : en portrait, un écran plein invite à tourner la tablette. */
 .rot{display:none}
 @media (orientation:portrait){
-  .rot{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);background:linear-gradient(180deg,var(--art-top),var(--art-bottom));color:var(--ink);text-align:center}
+  .rot{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);background:var(--bg);color:var(--ink);text-align:center}
   .rot svg{width:var(--h-l);height:var(--h-l);margin-bottom:var(--space-3)}
   .rot b{font-size:var(--t-l);font-weight:800;letter-spacing:-.02em}
   .rot span{font-size:var(--t-b);color:var(--mute)}
@@ -275,8 +282,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
         <div class="phase" id="sPhase"><span>Départ</span><span>Arrivée</span></div>
       </div>
       <div class="info">
-        <div style="flex:1;min-width:0"><div class="kicker" id="sView"></div><h2 id="sName"></h2><p id="sTip"></p></div>
-        <span class="dose" id="sDose"></span>
+        <div style="flex:1;min-width:0"><div class="kicker" id="sView"></div><div class="nm"><h2 id="sName"></h2><span class="dose" id="sDose"></span></div><p id="sTip"></p></div>
         <div class="nav2">
           <button class="btn secondary icon" id="sPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button class="btn secondary icon" id="sNext" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -293,9 +299,9 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
     <div class="switch" id="pSwitch"></div>
     <div class="restTag" id="pRestTag">Repos</div>
     <button class="btn secondary icon pclose" id="pClose" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-    <div class="segs" id="pBar"></div>
   </div>
   <div class="pside">
+    <div class="segs" id="pBar"></div>
     <div class="kicker"><span id="pSect"></span> · <span id="pEy"></span></div>
     <h1 id="pName"></h1><p id="pTip"></p>
     <div class="pbig" id="pBig"></div>
